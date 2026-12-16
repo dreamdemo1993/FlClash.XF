@@ -77,8 +77,9 @@ jobs:
           sed -i "s/^version: .*/version: $VERSION/" pubspec.yaml
           grep '^version:' pubspec.yaml
 
-      # Without the secrets the release build falls back to the debug key and
-      # the .dev application id, so it cannot replace the official app.
+      # Without the secrets the release build falls back to the debug key; it
+      # still installs as com.follow.clash.xf, so the first signed release has
+      # to be installed over it by hand.
       - name: Setup Android signing
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE }}

@@ -21,7 +21,7 @@ class BuildConfig {
 
   static const _defaults = BuildConfig(
     concordDir: 'concord',
-    coreBundleId: 'com.follow.clash.core',
+    coreBundleId: 'com.follow.clash.xf.core',
     productName: 'FlClash',
     helperDir: 'services/helper',
   );

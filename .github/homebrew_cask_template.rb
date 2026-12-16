@@ -30,12 +30,12 @@ cask "flclash" do
         writable_base:  :appdir
   end
 
-  uninstall quit: "com.follow.clash"
+  uninstall quit: "com.follow.clash.xf"
 
   zap trash: [
-    "~/Library/Application Support/com.follow.clash",
-    "~/Library/Caches/com.follow.clash",
-    "~/Library/Preferences/com.follow.clash.plist",
-    "~/Library/Saved Application State/com.follow.clash.savedState",
+    "~/Library/Application Support/com.follow.clash.xf",
+    "~/Library/Caches/com.follow.clash.xf",
+    "~/Library/Preferences/com.follow.clash.xf.plist",
+    "~/Library/Saved Application State/com.follow.clash.xf.savedState",
   ]
 end

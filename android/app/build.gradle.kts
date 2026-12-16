@@ -23,6 +23,9 @@ val hasReleaseSigning = releaseStoreFile.exists() &&
     releaseKeyPassword != null
 
 android {
+    // The Kotlin package of the app module stays com.follow.clash, so manifest
+    // components and ProGuard keeps keep resolving; only the installed package
+    // (the application id) carries the fork's .xf suffix.
     namespace = "com.follow.clash"
     compileSdk = libs.versions.compileSdk.get().toInt()
     ndkVersion = libs.versions.ndkVersion.get()
@@ -33,7 +36,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.follow.clash"
+        applicationId = "com.follow.clash.xf"
         minSdk = flutter.minSdkVersion
         targetSdk = libs.versions.targetSdk.get().toInt()
         versionCode = flutter.versionCode
@@ -69,8 +72,9 @@ android {
             if (hasReleaseSigning) {
                 signingConfig = signingConfigs.getByName("release")
             } else {
+                // Still installs as com.follow.clash.xf: the fork's id is already
+                // distinct from the official app, so no .dev suffix is needed.
                 signingConfig = signingConfigs.getByName("debug")
-                applicationIdSuffix = ".dev"
             }
 
             proguardFiles(
