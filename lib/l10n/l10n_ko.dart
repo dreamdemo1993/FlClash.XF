@@ -24,6 +24,57 @@ class AppLocalizationsKo extends AppLocalizations {
   String get dashboard => '대시보드';
 
   @override
+  String get home => '홈';
+
+  @override
+  String get homeSettings => '홈 설정';
+
+  @override
+  String get homeSettingsSubtitle => '표시 이미지를 바꾸거나 버튼 왼쪽의 한마디와 작성자를 조정합니다';
+
+  @override
+  String get homeCover => '표시 이미지';
+
+  @override
+  String get homePickImage => '갤러리에서 선택';
+
+  @override
+  String get homePickImageDesc => 'JPG / PNG / WebP, 카드에 맞춰 가운데 자르기';
+
+  @override
+  String get homeRestoreDefault => '기본 일러스트 복원';
+
+  @override
+  String get homeRestoreDefaultDesc => '내장 일러스트 사용 중';
+
+  @override
+  String get homeUsingCustomImage => '선택한 이미지 사용 중';
+
+  @override
+  String get homeQuote => '한마디';
+
+  @override
+  String get homeQuoteHint => '한 줄 · 전각 18자까지';
+
+  @override
+  String get homeQuotePlaceholder => '한마디를 입력…';
+
+  @override
+  String get homeAuthor => '작성자';
+
+  @override
+  String get homeAuthorHint => '전각 8자까지';
+
+  @override
+  String get homeAuthorPlaceholder => '이름';
+
+  @override
+  String get homeTextNote => '문구는 줄바꿈되지 않으며 한도에 도달하면 더 입력할 수 없습니다. 작성자는 "— 작성자"로 표시됩니다.';
+
+  @override
+  String get homeImageFailed => '선택한 이미지를 읽을 수 없습니다';
+
+  @override
   String get proxies => '프록시';
 
   @override

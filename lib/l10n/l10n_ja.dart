@@ -24,6 +24,57 @@ class AppLocalizationsJa extends AppLocalizations {
   String get dashboard => 'ダッシュボード';
 
   @override
+  String get home => 'ホーム';
+
+  @override
+  String get homeSettings => 'ホーム設定';
+
+  @override
+  String get homeSettingsSubtitle => '表示画像を変更するか、ボタン左のひとことと作者を調整します';
+
+  @override
+  String get homeCover => '表示画像';
+
+  @override
+  String get homePickImage => 'ギャラリーから選択';
+
+  @override
+  String get homePickImageDesc => 'JPG / PNG / WebP、カードに合わせて中央で切り抜き';
+
+  @override
+  String get homeRestoreDefault => 'デフォルトのイラストに戻す';
+
+  @override
+  String get homeRestoreDefaultDesc => '内蔵のイラストを使用中';
+
+  @override
+  String get homeUsingCustomImage => '選択した画像を使用中';
+
+  @override
+  String get homeQuote => 'ひとこと';
+
+  @override
+  String get homeQuoteHint => '1 行 · 全角 18 文字まで';
+
+  @override
+  String get homeQuotePlaceholder => 'ひとことを入力…';
+
+  @override
+  String get homeAuthor => '作者';
+
+  @override
+  String get homeAuthorHint => '全角 8 文字まで';
+
+  @override
+  String get homeAuthorPlaceholder => '名前';
+
+  @override
+  String get homeTextNote => '文言は改行されず、上限に達すると入力できなくなります。作者は「— 作者」と表示されます。';
+
+  @override
+  String get homeImageFailed => '選択した画像を読み込めませんでした';
+
+  @override
   String get proxies => 'プロキシ';
 
   @override

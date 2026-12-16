@@ -24,6 +24,57 @@ class AppLocalizationsEs extends AppLocalizations {
   String get dashboard => 'Panel';
 
   @override
+  String get home => 'Inicio';
+
+  @override
+  String get homeSettings => 'Ajustes de inicio';
+
+  @override
+  String get homeSettingsSubtitle => 'Cambia la imagen de portada o ajusta la frase y el autor junto al botón';
+
+  @override
+  String get homeCover => 'Portada';
+
+  @override
+  String get homePickImage => 'Elegir de la galería';
+
+  @override
+  String get homePickImageDesc => 'JPG / PNG / WebP, recortado a la tarjeta';
+
+  @override
+  String get homeRestoreDefault => 'Restaurar ilustración predeterminada';
+
+  @override
+  String get homeRestoreDefaultDesc => 'Usando la ilustración integrada';
+
+  @override
+  String get homeUsingCustomImage => 'Usando una imagen propia';
+
+  @override
+  String get homeQuote => 'Frase';
+
+  @override
+  String get homeQuoteHint => 'Una línea · hasta 18 caracteres de ancho completo';
+
+  @override
+  String get homeQuotePlaceholder => 'Escribe una frase…';
+
+  @override
+  String get homeAuthor => 'Autor';
+
+  @override
+  String get homeAuthorHint => 'Hasta 8 caracteres de ancho completo';
+
+  @override
+  String get homeAuthorPlaceholder => 'Tu nombre';
+
+  @override
+  String get homeTextNote => 'El texto no se ajusta y deja de aceptar entrada al llegar al límite; el autor se muestra como «— Autor».';
+
+  @override
+  String get homeImageFailed => 'No se pudo leer la imagen seleccionada';
+
+  @override
   String get proxies => 'Proxies';
 
   @override

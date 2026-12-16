@@ -135,6 +135,108 @@ abstract class AppLocalizations {
   /// **'Dashboard'**
   String get dashboard;
 
+  /// No description provided for @home.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get home;
+
+  /// No description provided for @homeSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Home settings'**
+  String get homeSettings;
+
+  /// No description provided for @homeSettingsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Change the cover image, or adjust the quote and author beside the button'**
+  String get homeSettingsSubtitle;
+
+  /// No description provided for @homeCover.
+  ///
+  /// In en, this message translates to:
+  /// **'Cover'**
+  String get homeCover;
+
+  /// No description provided for @homePickImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from gallery'**
+  String get homePickImage;
+
+  /// No description provided for @homePickImageDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'JPG / PNG / WebP, cropped to the card'**
+  String get homePickImageDesc;
+
+  /// No description provided for @homeRestoreDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore default illustration'**
+  String get homeRestoreDefault;
+
+  /// No description provided for @homeRestoreDefaultDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Using the built-in illustration'**
+  String get homeRestoreDefaultDesc;
+
+  /// No description provided for @homeUsingCustomImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Using a custom image'**
+  String get homeUsingCustomImage;
+
+  /// No description provided for @homeQuote.
+  ///
+  /// In en, this message translates to:
+  /// **'Quote'**
+  String get homeQuote;
+
+  /// No description provided for @homeQuoteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Single line · up to 18 full-width characters'**
+  String get homeQuoteHint;
+
+  /// No description provided for @homeQuotePlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a line…'**
+  String get homeQuotePlaceholder;
+
+  /// No description provided for @homeAuthor.
+  ///
+  /// In en, this message translates to:
+  /// **'Author'**
+  String get homeAuthor;
+
+  /// No description provided for @homeAuthorHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to 8 full-width characters'**
+  String get homeAuthorHint;
+
+  /// No description provided for @homeAuthorPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Your name'**
+  String get homeAuthorPlaceholder;
+
+  /// No description provided for @homeTextNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Text stays on one line and stops accepting input at the limit; the author is shown as "— Author".'**
+  String get homeTextNote;
+
+  /// No description provided for @homeImageFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not read the selected image'**
+  String get homeImageFailed;
+
   /// No description provided for @proxies.
   ///
   /// In en, this message translates to:

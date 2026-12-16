@@ -600,10 +600,8 @@ class HomeBackScopeContainer extends ConsumerWidget {
           return false;
         }
         if (!context.mounted) return false;
-        if (system.isTV && pageLabel != PageLabel.dashboard) {
-          ref
-              .read(currentPageLabelProvider.notifier)
-              .toPage(PageLabel.dashboard);
+        if (system.isTV && pageLabel != PageLabel.home) {
+          ref.read(currentPageLabelProvider.notifier).toPage(PageLabel.home);
         } else {
           await ref.read(systemActionProvider.notifier).handleClose();
         }

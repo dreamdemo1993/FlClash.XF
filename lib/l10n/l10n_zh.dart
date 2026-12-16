@@ -24,6 +24,57 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dashboard => '仪表盘';
 
   @override
+  String get home => '首页';
+
+  @override
+  String get homeSettings => '首页设置';
+
+  @override
+  String get homeSettingsSubtitle => '更换展示图，或调整按钮左边的一句话与作者';
+
+  @override
+  String get homeCover => '展示图';
+
+  @override
+  String get homePickImage => '从相册选择';
+
+  @override
+  String get homePickImageDesc => 'JPG / PNG / WebP，自动居中裁切';
+
+  @override
+  String get homeRestoreDefault => '恢复默认插画';
+
+  @override
+  String get homeRestoreDefaultDesc => '当前使用内置插画';
+
+  @override
+  String get homeUsingCustomImage => '当前使用自选图片';
+
+  @override
+  String get homeQuote => '一句话';
+
+  @override
+  String get homeQuoteHint => '单行 · 最多 18 个全角字';
+
+  @override
+  String get homeQuotePlaceholder => '写一句话…';
+
+  @override
+  String get homeAuthor => '作者';
+
+  @override
+  String get homeAuthorHint => '最多 8 个全角字';
+
+  @override
+  String get homeAuthorPlaceholder => '署名';
+
+  @override
+  String get homeTextNote => '文案不换行，达到上限后输入框不再接受输入；作者会自动显示为「— 作者」。';
+
+  @override
+  String get homeImageFailed => '无法读取所选图片';
+
+  @override
   String get proxies => '代理';
 
   @override

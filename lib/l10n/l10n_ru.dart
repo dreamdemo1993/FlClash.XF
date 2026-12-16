@@ -24,6 +24,57 @@ class AppLocalizationsRu extends AppLocalizations {
   String get dashboard => 'Панель';
 
   @override
+  String get home => 'Главная';
+
+  @override
+  String get homeSettings => 'Настройки главной';
+
+  @override
+  String get homeSettingsSubtitle => 'Смените обложку или измените фразу и автора рядом с кнопкой';
+
+  @override
+  String get homeCover => 'Обложка';
+
+  @override
+  String get homePickImage => 'Выбрать из галереи';
+
+  @override
+  String get homePickImageDesc => 'JPG / PNG / WebP, с обрезкой по центру карточки';
+
+  @override
+  String get homeRestoreDefault => 'Восстановить иллюстрацию по умолчанию';
+
+  @override
+  String get homeRestoreDefaultDesc => 'Используется встроенная иллюстрация';
+
+  @override
+  String get homeUsingCustomImage => 'Используется своё изображение';
+
+  @override
+  String get homeQuote => 'Фраза';
+
+  @override
+  String get homeQuoteHint => 'Одна строка · до 18 полноширинных символов';
+
+  @override
+  String get homeQuotePlaceholder => 'Введите фразу…';
+
+  @override
+  String get homeAuthor => 'Автор';
+
+  @override
+  String get homeAuthorHint => 'До 8 полноширинных символов';
+
+  @override
+  String get homeAuthorPlaceholder => 'Ваше имя';
+
+  @override
+  String get homeTextNote => 'Текст не переносится и перестаёт приниматься по достижении лимита; автор показывается как «— Автор».';
+
+  @override
+  String get homeImageFailed => 'Не удалось прочитать выбранное изображение';
+
+  @override
   String get proxies => 'Прокси';
 
   @override

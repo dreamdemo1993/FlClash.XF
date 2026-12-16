@@ -5,6 +5,34 @@ import 'package:prism_ui/icons/glyph.dart';
 import 'package:prism_ui/icons/glyphs.dart';
 
 abstract final class AppGlyphs {
+  static const home = Glyph([
+    GlyphPolyline([
+      GlyphVertex(4.5, 19.5, 1.3),
+      GlyphVertex(4.5, 10.6),
+      GlyphVertex(12, 4.3, 0.8),
+      GlyphVertex(19.5, 10.6),
+      GlyphVertex(19.5, 19.5, 1.3),
+    ], closed: true),
+    GlyphPolyline([
+      GlyphVertex(9.4, 19.5),
+      GlyphVertex(9.4, 14.4, 0.4),
+      GlyphVertex(14.6, 14.4, 0.4),
+      GlyphVertex(14.6, 19.5),
+    ], role: GlyphRole.detail),
+  ]);
+
+  static const photo = Glyph([
+    GlyphBox(4, 5, 20, 19, 3, role: GlyphRole.line),
+    GlyphCircle(9, 10, 1.5, role: GlyphRole.line, solid: true),
+    GlyphPolyline([
+      GlyphVertex(5, 17),
+      GlyphVertex(9.6, 12.6, 0.3),
+      GlyphVertex(12.8, 15.6, 0.3),
+      GlyphVertex(15, 13.5, 0.3),
+      GlyphVertex(19, 17.5),
+    ], role: GlyphRole.line),
+  ]);
+
   static const dashboard = Glyph([
     GlyphBox(3.5, 3.5, 10.5, 11.5, 2),
     GlyphBox(13.5, 3.5, 20.5, 9.5, 2),

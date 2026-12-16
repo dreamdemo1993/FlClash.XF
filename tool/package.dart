@@ -43,7 +43,7 @@ ArgParser createPackageArgParser() {
       valueHelp: 'arm64,armv7,amd64,universal',
       allowed: ['arm64', 'armv7', 'amd64', 'universal'],
       help:
-          'Android ABIs (default: arm64, armv7 and amd64). On the desktop, '
+          'Android ABIs (default: arm64). On the desktop, '
           'the host architecture; macOS also builds the other one, Linux and '
           'Windows only plan it with --dry-run.',
     )
@@ -269,7 +269,7 @@ Future<int> _package(ArgResults results) async {
   final androidArches = os != ReleaseOs.android
       ? const <ReleaseArch>[]
       : arches.isEmpty
-      ? const [ReleaseArch.arm64, ReleaseArch.armv7, ReleaseArch.amd64]
+      ? const [ReleaseArch.arm64]
       : arches;
   final arch = os == ReleaseOs.android
       ? ReleaseArch.universal

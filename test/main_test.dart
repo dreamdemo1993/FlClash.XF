@@ -4,7 +4,7 @@ import 'package:fl_clash/pages/error.dart';
 import 'package:fl_clash/pages/home.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
-import 'package:fl_clash/views/dashboard/dashboard.dart';
+import 'package:fl_clash/views/home/home.dart';
 import 'package:fl_clash/views/navigation.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
@@ -91,7 +91,7 @@ void main() {
           child: const TestApp(child: HomePage()),
         ),
       );
-      expect(find.byType(DashboardView), findsOneWidget);
+      expect(find.byType(HomeView), findsOneWidget);
 
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pump(const Duration(seconds: 2));

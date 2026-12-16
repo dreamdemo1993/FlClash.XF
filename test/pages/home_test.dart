@@ -225,7 +225,7 @@ void main() {
       );
       await tester.tap(outgoingTools, warnIfMissed: false);
       await tester.pump();
-      expect(container.read(currentPageLabelProvider), PageLabel.dashboard);
+      expect(container.read(currentPageLabelProvider), PageLabel.home);
 
       await tester.pump(const Duration(milliseconds: 301));
       expect(find.byType(NavigationSidebar), findsNothing);

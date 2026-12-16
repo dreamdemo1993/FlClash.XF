@@ -24,6 +24,57 @@ class AppLocalizationsFr extends AppLocalizations {
   String get dashboard => 'Tableau de bord';
 
   @override
+  String get home => 'Accueil';
+
+  @override
+  String get homeSettings => 'Paramètres de l\'accueil';
+
+  @override
+  String get homeSettingsSubtitle => 'Changer l\'image de couverture ou ajuster la citation et l\'auteur près du bouton';
+
+  @override
+  String get homeCover => 'Couverture';
+
+  @override
+  String get homePickImage => 'Choisir dans la galerie';
+
+  @override
+  String get homePickImageDesc => 'JPG / PNG / WebP, recadré pour la carte';
+
+  @override
+  String get homeRestoreDefault => 'Rétablir l\'illustration par défaut';
+
+  @override
+  String get homeRestoreDefaultDesc => 'Illustration intégrée utilisée';
+
+  @override
+  String get homeUsingCustomImage => 'Image personnalisée utilisée';
+
+  @override
+  String get homeQuote => 'Citation';
+
+  @override
+  String get homeQuoteHint => 'Une ligne · jusqu’à 18 caractères pleine largeur';
+
+  @override
+  String get homeQuotePlaceholder => 'Écrivez une phrase…';
+
+  @override
+  String get homeAuthor => 'Auteur';
+
+  @override
+  String get homeAuthorHint => 'Jusqu’à 8 caractères pleine largeur';
+
+  @override
+  String get homeAuthorPlaceholder => 'Votre nom';
+
+  @override
+  String get homeTextNote => 'Le texte reste sur une ligne et n\'accepte plus de saisie à la limite ; l\'auteur s\'affiche « — Auteur ».';
+
+  @override
+  String get homeImageFailed => 'Impossible de lire l\'image sélectionnée';
+
+  @override
   String get proxies => 'Proxys';
 
   @override

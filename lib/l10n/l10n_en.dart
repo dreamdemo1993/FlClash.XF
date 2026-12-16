@@ -24,6 +24,57 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dashboard => 'Dashboard';
 
   @override
+  String get home => 'Home';
+
+  @override
+  String get homeSettings => 'Home settings';
+
+  @override
+  String get homeSettingsSubtitle => 'Change the cover image, or adjust the quote and author beside the button';
+
+  @override
+  String get homeCover => 'Cover';
+
+  @override
+  String get homePickImage => 'Choose from gallery';
+
+  @override
+  String get homePickImageDesc => 'JPG / PNG / WebP, cropped to the card';
+
+  @override
+  String get homeRestoreDefault => 'Restore default illustration';
+
+  @override
+  String get homeRestoreDefaultDesc => 'Using the built-in illustration';
+
+  @override
+  String get homeUsingCustomImage => 'Using a custom image';
+
+  @override
+  String get homeQuote => 'Quote';
+
+  @override
+  String get homeQuoteHint => 'Single line · up to 18 full-width characters';
+
+  @override
+  String get homeQuotePlaceholder => 'Write a line…';
+
+  @override
+  String get homeAuthor => 'Author';
+
+  @override
+  String get homeAuthorHint => 'Up to 8 full-width characters';
+
+  @override
+  String get homeAuthorPlaceholder => 'Your name';
+
+  @override
+  String get homeTextNote => 'Text stays on one line and stops accepting input at the limit; the author is shown as "— Author".';
+
+  @override
+  String get homeImageFailed => 'Could not read the selected image';
+
+  @override
   String get proxies => 'Proxies';
 
   @override

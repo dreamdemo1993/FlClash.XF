@@ -26,6 +26,11 @@ class Navigation implements NavigationPort {
     );
     return [
       NavigationItem(
+        glyph: AppGlyphs.home,
+        label: PageLabel.home,
+        builder: (_) => const HomeView(),
+      ),
+      NavigationItem(
         glyph: AppGlyphs.dashboard,
         label: PageLabel.dashboard,
         builder: (_) => const DashboardView(),
