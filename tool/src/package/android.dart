@@ -6,41 +6,27 @@ import 'context.dart';
 import 'steps.dart';
 
 const apkOutputPath = 'build/app/outputs/flutter-apk';
+const androidAbi = 'arm64-v8a';
+const androidFlutterTarget = 'android-arm64';
+const flutterApkName = 'app-$androidAbi-release.apk';
 
-const androidAbis = {
-  ReleaseArch.arm64: 'arm64-v8a',
-  ReleaseArch.armv7: 'armeabi-v7a',
-  ReleaseArch.amd64: 'x86_64',
-};
-
-const androidFlutterTargets = {
-  ReleaseArch.arm64: 'android-arm64',
-  ReleaseArch.armv7: 'android-arm',
-  ReleaseArch.amd64: 'android-x64',
-};
-
-String flutterApkName(ReleaseArch arch) {
-  return arch == ReleaseArch.universal
-      ? 'app-release.apk'
-      : 'app-${androidAbis[arch]}-release.apk';
-}
-
-TargetPlan planApk(PackageContext context, List<ReleaseArch> arches) {
-  final artifacts = [
-    for (final arch in arches)
-      PlannedArtifact(name: context.assetName(arch, 'apk'), arch: arch),
-  ];
+TargetPlan planApk(PackageContext context) {
+  final artifact = PlannedArtifact(
+    name: context.assetName(ReleaseArch.arm64, 'apk'),
+    arch: ReleaseArch.arm64,
+  );
   return TargetPlan(
     steps: [
-      Task('copy ${arches.map(flutterApkName).join(', ')} from $apkOutputPath '
-          'into ${context.outputDirectory}', () async {
-        for (final (index, arch) in arches.indexed) {
+      Task(
+        'copy $flutterApkName from $apkOutputPath '
+        'into ${context.outputDirectory}',
+        () async {
           File(
-            context.path('$apkOutputPath/${flutterApkName(arch)}'),
-          ).copySync(context.outputPath(artifacts[index].name));
-        }
-      }),
+            context.path('$apkOutputPath/$flutterApkName'),
+          ).copySync(context.outputPath(artifact.name));
+        },
+      ),
     ],
-    artifacts: artifacts,
+    artifacts: [artifact],
   );
 }
