@@ -39,7 +39,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get homePickImage => 'ギャラリーから選択';
 
   @override
-  String get homePickImageDesc => 'JPG / PNG / WebP、カードに合わせて中央で切り抜き';
+  String get homePickImageDesc => 'JPG / PNG / WebP、切り抜き範囲を調整可能';
 
   @override
   String get homeRestoreDefault => 'デフォルトのイラストに戻す';
@@ -73,6 +73,12 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get homeImageFailed => '選択した画像を読み込めませんでした';
+
+  @override
+  String get homeCropTitle => '表示範囲を調整';
+
+  @override
+  String get homeCropHint => 'ドラッグで移動・ピンチで拡大';
 
   @override
   String get proxies => 'プロキシ';

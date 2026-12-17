@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/l10n/l10n.dart';
@@ -11,6 +12,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 
+import 'home_crop.dart';
 import 'home_setting.dart';
 
 const _sheetInset = 16.0;
@@ -72,10 +74,26 @@ class _HomeSettingSheetState extends ConsumerState<HomeSettingSheet> {
     final appLocalizations = currentAppLocalizations;
     try {
       final picked = await ImagePicker().pickImage(source: ImageSource.gallery);
-      if (picked == null) {
+      if (picked == null || !mounted) {
         return;
       }
-      final saved = await _notifier.setCoverFromFile(picked.path);
+      final bytes = await picked.readAsBytes();
+      if (!mounted) {
+        return;
+      }
+      final cropped = await Navigator.of(context).push<Uint8List>(
+        PageRouteBuilder<Uint8List>(
+          fullscreenDialog: true,
+          pageBuilder: (_, _, _) => HomeCropPage(bytes: bytes),
+          transitionsBuilder: (_, animation, _, child) {
+            return FadeTransition(opacity: animation, child: child);
+          },
+        ),
+      );
+      if (cropped == null || !mounted) {
+        return;
+      }
+      final saved = await _notifier.setCoverFromBytes(cropped);
       if (!saved) {
         _showPickFailed(appLocalizations);
       }

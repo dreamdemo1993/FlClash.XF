@@ -237,6 +237,18 @@ abstract class AppLocalizations {
   /// **'Could not read the selected image'**
   String get homeImageFailed;
 
+  /// No description provided for @homeCropTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Adjust crop'**
+  String get homeCropTitle;
+
+  /// No description provided for @homeCropHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag to position · pinch to zoom'**
+  String get homeCropHint;
+
   /// No description provided for @proxies.
   ///
   /// In en, this message translates to:

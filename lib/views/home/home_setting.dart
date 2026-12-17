@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:fl_clash/common/common.dart';
 import 'package:flutter/foundation.dart';
@@ -84,16 +85,41 @@ class HomeSettingNotifier extends Notifier<HomeSetting> {
   Future<void> _load() async {
     try {
       final raw = await preferences.getHomeSetting();
-      if (_edited || raw == null || raw.isEmpty) {
+      if (_edited) {
         return;
       }
-      final decoded = json.decode(raw);
-      if (decoded is! Map) {
-        return;
+      if (raw != null && raw.isNotEmpty) {
+        final decoded = json.decode(raw);
+        if (decoded is Map) {
+          state = HomeSetting.fromJson(Map<String, Object?>.from(decoded));
+        }
       }
-      state = HomeSetting.fromJson(Map<String, Object?>.from(decoded));
     } catch (_) {
       // A value this build cannot read leaves the home tab on its defaults.
+    }
+    if (!_edited) {
+      await _cleanupStaleCovers();
+    }
+  }
+
+  Future<void> _cleanupStaleCovers() async {
+    try {
+      final directory = Directory(await appPath.homeDirPath);
+      if (!await directory.exists()) {
+        return;
+      }
+      final keep = state.coverPath;
+      await for (final entity in directory.list()) {
+        if (entity is! File) {
+          continue;
+        }
+        if (p.basename(entity.path).startsWith('home_cover_') &&
+            entity.path != keep) {
+          await _deleteQuietly(entity.path);
+        }
+      }
+    } catch (_) {
+      // A cover already gone is the state this wanted.
     }
   }
 
@@ -120,26 +146,21 @@ class HomeSettingNotifier extends Notifier<HomeSetting> {
     );
   }
 
-  /// Copies the picked image into the app's private directory so it survives
-  /// the picker's cache being cleared, and returns whether that worked.
-  Future<bool> setCoverFromFile(String sourcePath) async {
+  /// Writes the cropped image into the app's private directory and makes it
+  /// the cover, returning whether that worked.
+  Future<bool> setCoverFromBytes(Uint8List bytes) async {
     try {
-      final source = File(sourcePath);
-      if (!await source.exists()) {
+      if (bytes.isEmpty) {
         return false;
       }
       final directory = await appPath.homeDirPath;
-      final extension = p.extension(sourcePath).toLowerCase();
-      final safeExtension = RegExp(r'^\.[a-z0-9]{1,5}$').hasMatch(extension)
-          ? extension
-          : '.jpg';
       final target = File(
         p.join(
           directory,
-          'home_cover_${DateTime.now().millisecondsSinceEpoch}$safeExtension',
+          'home_cover_${DateTime.now().millisecondsSinceEpoch}.jpg',
         ),
       );
-      await source.copy(target.path);
+      await target.writeAsBytes(bytes, flush: true);
       final previous = state.coverPath;
       _update(state.copyWith(coverPath: target.path));
       await _save();

@@ -39,7 +39,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get homePickImage => 'Choisir dans la galerie';
 
   @override
-  String get homePickImageDesc => 'JPG / PNG / WebP, recadré pour la carte';
+  String get homePickImageDesc => 'JPG / PNG / WebP, cadrage ajustable';
 
   @override
   String get homeRestoreDefault => 'Rétablir l\'illustration par défaut';
@@ -73,6 +73,12 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get homeImageFailed => 'Impossible de lire l\'image sélectionnée';
+
+  @override
+  String get homeCropTitle => 'Ajuster le cadrage';
+
+  @override
+  String get homeCropHint => 'Glissez pour déplacer · pincez pour zoomer';
 
   @override
   String get proxies => 'Proxys';

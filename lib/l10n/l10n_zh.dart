@@ -39,7 +39,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get homePickImage => '从相册选择';
 
   @override
-  String get homePickImageDesc => 'JPG / PNG / WebP，自动居中裁切';
+  String get homePickImageDesc => 'JPG / PNG / WebP，可选裁剪范围';
 
   @override
   String get homeRestoreDefault => '恢复默认插画';
@@ -73,6 +73,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get homeImageFailed => '无法读取所选图片';
+
+  @override
+  String get homeCropTitle => '调整展示范围';
+
+  @override
+  String get homeCropHint => '拖动调整位置 · 双指缩放';
 
   @override
   String get proxies => '代理';

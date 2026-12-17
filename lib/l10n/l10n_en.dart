@@ -39,7 +39,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homePickImage => 'Choose from gallery';
 
   @override
-  String get homePickImageDesc => 'JPG / PNG / WebP, cropped to the card';
+  String get homePickImageDesc => 'JPG / PNG / WebP, with adjustable crop';
 
   @override
   String get homeRestoreDefault => 'Restore default illustration';
@@ -73,6 +73,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeImageFailed => 'Could not read the selected image';
+
+  @override
+  String get homeCropTitle => 'Adjust crop';
+
+  @override
+  String get homeCropHint => 'Drag to position · pinch to zoom';
 
   @override
   String get proxies => 'Proxies';

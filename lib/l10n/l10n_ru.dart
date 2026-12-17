@@ -39,7 +39,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get homePickImage => 'Выбрать из галереи';
 
   @override
-  String get homePickImageDesc => 'JPG / PNG / WebP, с обрезкой по центру карточки';
+  String get homePickImageDesc => 'JPG / PNG / WebP, с настройкой обрезки';
 
   @override
   String get homeRestoreDefault => 'Восстановить иллюстрацию по умолчанию';
@@ -73,6 +73,12 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get homeImageFailed => 'Не удалось прочитать выбранное изображение';
+
+  @override
+  String get homeCropTitle => 'Настройка области';
+
+  @override
+  String get homeCropHint => 'Перетащите · сожмите для масштаба';
 
   @override
   String get proxies => 'Прокси';

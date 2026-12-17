@@ -39,7 +39,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get homePickImage => '갤러리에서 선택';
 
   @override
-  String get homePickImageDesc => 'JPG / PNG / WebP, 카드에 맞춰 가운데 자르기';
+  String get homePickImageDesc => 'JPG / PNG / WebP, 자르기 범위 조정 가능';
 
   @override
   String get homeRestoreDefault => '기본 일러스트 복원';
@@ -73,6 +73,12 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get homeImageFailed => '선택한 이미지를 읽을 수 없습니다';
+
+  @override
+  String get homeCropTitle => '표시 범위 조정';
+
+  @override
+  String get homeCropHint => '드래그로 이동 · 두 손가락으로 확대';
 
   @override
   String get proxies => '프록시';
