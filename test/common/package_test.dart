@@ -14,4 +14,15 @@ void main() {
       expect(info.ua, startsWith('FlClash/v1.2.3 clash-verge Platform/'));
     });
   }
+
+  test('a fork version is not prefixed with a second v', () {
+    final info = PackageInfo(
+      appName: 'FlClash.XF',
+      packageName: 'com.follow.clash.xf',
+      version: 'xf.0.9.7.1',
+      buildNumber: '2090000001',
+    );
+    expect(info.ua, startsWith('FlClash/xf.0.9.7.1 clash-verge Platform/'));
+    expect(info.ua, isNot(contains('vxf.')));
+  });
 }

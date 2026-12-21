@@ -15,6 +15,7 @@ export 'fixed.dart';
 export 'function.dart';
 export 'future.dart';
 export 'headers.dart';
+export 'home_setting.dart';
 export 'indexing.dart';
 export 'input_entries.dart';
 export 'input_limits.dart';

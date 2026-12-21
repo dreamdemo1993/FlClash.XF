@@ -54,7 +54,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get homeQuote => 'Frase';
 
   @override
-  String get homeQuoteHint => 'Una línea · hasta 18 caracteres de ancho completo';
+  String get homeQuoteHint => 'Una línea · hasta 36 unidades de medio ancho (CJK y emoji cuentan 2)';
 
   @override
   String get homeQuotePlaceholder => 'Escribe una frase…';
@@ -63,16 +63,19 @@ class AppLocalizationsEs extends AppLocalizations {
   String get homeAuthor => 'Autor';
 
   @override
-  String get homeAuthorHint => 'Hasta 8 caracteres de ancho completo';
+  String get homeAuthorHint => 'Hasta 16 unidades de medio ancho (CJK y emoji cuentan 2)';
 
   @override
   String get homeAuthorPlaceholder => 'Tu nombre';
 
   @override
-  String get homeTextNote => 'El texto no se ajusta y deja de aceptar entrada al llegar al límite; el autor se muestra como «— Autor».';
+  String get homeTextNote => 'El número de la derecha es el ancho usado: CJK y emoji suelen contar 2, las letras latinas 1. El texto no se ajusta; el autor se muestra como «— Autor».';
 
   @override
   String get homeImageFailed => 'No se pudo leer la imagen seleccionada';
+
+  @override
+  String get homeSaveFailed => 'No se pudo guardar la configuración de inicio. Se conservaron los ajustes anteriores.';
 
   @override
   String get homeCropTitle => 'Ajustar recorte';

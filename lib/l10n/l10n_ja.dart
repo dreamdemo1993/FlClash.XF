@@ -54,7 +54,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get homeQuote => 'ひとこと';
 
   @override
-  String get homeQuoteHint => '1 行 · 全角 18 文字まで';
+  String get homeQuoteHint => '1 行 · 半角幅 36 まで（全角・絵文字は 2）';
 
   @override
   String get homeQuotePlaceholder => 'ひとことを入力…';
@@ -63,16 +63,19 @@ class AppLocalizationsJa extends AppLocalizations {
   String get homeAuthor => '作者';
 
   @override
-  String get homeAuthorHint => '全角 8 文字まで';
+  String get homeAuthorHint => '半角幅 16 まで（全角・絵文字は 2）';
 
   @override
   String get homeAuthorPlaceholder => '名前';
 
   @override
-  String get homeTextNote => '文言は改行されず、上限に達すると入力できなくなります。作者は「— 作者」と表示されます。';
+  String get homeTextNote => '右の数字は使用中の幅です。漢字や絵文字は通常 2、英字は 1 です。文言は改行されず、作者は「— 作者」と表示されます。';
 
   @override
   String get homeImageFailed => '選択した画像を読み込めませんでした';
+
+  @override
+  String get homeSaveFailed => 'ホーム設定を保存できませんでした。以前の設定を保持しています。';
 
   @override
   String get homeCropTitle => '表示範囲を調整';

@@ -35,7 +35,7 @@ jobs:
           sparse-checkout: pubspec.yaml
           sparse-checkout-cone-mode: false
 
-      # Android refuses a lower versionCode, so the clock-based build number never drops below pubspec's.
+      # Android refuses a lower versionCode, so tagged builds use a monotonic run-based code.
       - name: Resolve the version
         id: resolve
         env:
@@ -48,9 +48,18 @@ jobs:
             fi
             name="${BASH_REMATCH[1]}"
             committed="$(sed -n 's/^version: .*+\([0-9]*\)$/\1/p' pubspec.yaml)"
-            build="$(date -u +%Y%m%d%H)"
+            # Stay above the historical date-based codes already installed.
+            # A workflow run number only grows, so every new tagged run gets a
+            # strictly larger code. 2,090,000,000 + run number stays within
+            # Android and Play's 2,100,000,000 limit for ten million runs.
+            build=$((2090000000 + GITHUB_RUN_NUMBER))
+            if ((build > 2100000000)); then
+              echo "::error::$build exceeds Android's versionCode limit"
+              exit 1
+            fi
             if ((build <= ${committed:-0})); then
-              build=$((committed + 1))
+              echo "::error::$build does not exceed the committed versionCode $committed"
+              exit 1
             fi
             echo "version=$name+$build" >> "$GITHUB_OUTPUT"
             echo "$TAG builds $name+$build"
@@ -82,9 +91,6 @@ jobs:
         if: github.ref_type == 'tag'
         run: printf 'xfVersionName=%s\n' "$GITHUB_REF_NAME" >> android/local.properties
 
-      # Without the secrets the release build falls back to the debug key; it
-      # still installs as com.follow.clash.xf, so the first signed release has
-      # to be installed over it by hand.
       - name: Setup Android signing
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE }}
@@ -92,9 +98,9 @@ jobs:
           SIGNING_STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
           SIGNING_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          if [ -z "$KEYSTORE_BASE64" ]; then
-            echo "No KEYSTORE secret; the APK is signed with the debug key."
-            exit 0
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$SIGNING_KEY_ALIAS" ] || [ -z "$SIGNING_STORE_PASSWORD" ] || [ -z "$SIGNING_KEY_PASSWORD" ]; then
+            echo "::error::Release signing secrets are incomplete. Formal builds never fall back to the debug key."
+            exit 1
           fi
           printf '%s' "$KEYSTORE_BASE64" | base64 --decode > android/app/keystore.jks
           chmod 600 android/app/keystore.jks
@@ -168,13 +174,35 @@ jobs:
             exit 1
           fi
 
+      - name: Verify checksum matches the APK
+        run: |
+          cd dist
+          ls *-SHA256SUMS
+          sha256sum -c *-SHA256SUMS
+
+      - name: Verify installed package and signing
+        env:
+          EXPECTED_BUILD: ${{ needs.version.outputs.version }}
+        run: |
+          apk="$(ls dist/*.apk)"
+          sdk="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+          tools="$(ls -d "$sdk"/build-tools/* | sort -V | tail -1)"
+          badging="$("$tools/aapt" dump badging "$apk")"
+          echo "$badging" | grep -F "package: name='com.follow.clash.xf'"
+          echo "$badging" | grep -F "versionCode='${EXPECTED_BUILD#*+}'"
+          if [[ "$GITHUB_REF_TYPE" == 'tag' ]]; then
+            echo "$badging" | grep -F "versionName='$GITHUB_REF_NAME'"
+          fi
+          "$tools/apksigner" verify --verbose "$apk"
+          "$tools/apksigner" verify --print-certs "$apk" | grep -F "Signer #1 certificate DN:"
+
       - name: Upload the APK
         uses: actions/upload-artifact@v4
         with:
           name: android-arm64-v8a
           path: |
             ./dist/*.apk
-            ./dist/*.sha256
+            ./dist/*-SHA256SUMS
             ./dist/manifest.json
           if-no-files-found: error
           overwrite: true
@@ -200,7 +228,9 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           name: FlClash.XF ${{ github.ref_name }}
-          files: ./dist/*.apk
+          files: |
+            ./dist/*.apk
+            ./dist/*-SHA256SUMS
           generate_release_notes: true
           prerelease: false
           make_latest: true

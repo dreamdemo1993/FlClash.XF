@@ -41,6 +41,7 @@ void main() {
   test('the desktop sidebar lists requests before proxies while HTTP is '
       'captured, and after profiles otherwise', () {
     expect(labelsFor(NavigationItemMode.desktop), [
+      PageLabel.home,
       PageLabel.dashboard,
       PageLabel.proxies,
       PageLabel.profiles,
@@ -50,6 +51,7 @@ void main() {
       PageLabel.tools,
     ]);
     expect(labelsFor(NavigationItemMode.desktop, capturing: true), [
+      PageLabel.home,
       PageLabel.dashboard,
       PageLabel.requests,
       PageLabel.proxies,
@@ -88,6 +90,7 @@ void main() {
   test('requests leaves the tools list for the mobile bar only while HTTP '
       'is captured', () {
     expect(labelsFor(NavigationItemMode.mobile), [
+      PageLabel.home,
       PageLabel.dashboard,
       PageLabel.proxies,
       PageLabel.profiles,
@@ -99,6 +102,7 @@ void main() {
     );
 
     expect(labelsFor(NavigationItemMode.mobile, capturing: true), [
+      PageLabel.home,
       PageLabel.dashboard,
       PageLabel.requests,
       PageLabel.proxies,

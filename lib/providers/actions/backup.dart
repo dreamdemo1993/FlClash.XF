@@ -86,19 +86,24 @@ class BackupAction extends _$BackupAction {
         .tailscale(authKey: '')
         .toJson();
     configMap['version'] = await preferences.getVersion();
+    await ref.read(homeSettingProvider.notifier).flush();
+    final homeDirPath = await appPath.homeDirPath;
     final archivePath = join(workDir, 'backup.zip');
     try {
       await backupTask((
         archivePath: archivePath,
         configMap: configMap,
         databaseSnapshotPath: databaseSnapshotPath,
-        homeDirPath: await appPath.homeDirPath,
-        entries: BackupEntries.of(
-          profileIds: profileIds,
-          scriptIds: scriptIds,
-          providers: providers,
-          mitmModules: mitmModules,
-        ),
+        homeDirPath: homeDirPath,
+        entries: [
+          ...BackupEntries.of(
+            profileIds: profileIds,
+            scriptIds: scriptIds,
+            providers: providers,
+            mitmModules: mitmModules,
+          ),
+          ...await homeBackupEntries(homeDirPath),
+        ],
       ));
     } on BackupException catch (e) {
       throw _backupError(e);
@@ -116,25 +121,36 @@ class BackupAction extends _$BackupAction {
     final config = option == RestoreOption.onlyProfiles || configMap == null
         ? null
         : Config.fromJson(configMap);
+    Future<void> Function()? putBackHome;
+    var restoredHome = false;
+    if (stagingDirPath != null && option == RestoreOption.all) {
+      putBackHome = await _copyStagedHome(stagingDirPath);
+      restoredHome = putBackHome != null;
+    }
     if (data.snapshot case final snapshot?) {
       final strategy = ref.read(appSettingProvider).restoreStrategy;
       final previousProviders = await database.clashProvidersDao.query().get();
-      final putBack = stagingDirPath == null
-          ? null
-          : await _copyStagedFiles(snapshot, stagingDirPath);
+      Future<void> Function()? putBack;
       try {
+        putBack = stagingDirPath == null
+            ? null
+            : await _copyStagedFiles(snapshot, stagingDirPath);
         await database.restore(
           snapshot,
           isOverride: strategy == RestoreStrategy.override,
         );
       } catch (_) {
         await putBack?.call();
+        await putBackHome?.call();
         rethrow;
       }
       await _clearReplacedProviderCaches(previousProviders);
     }
     if (config != null) {
       _restoreSettings(config, configMap?['patchClashConfig']);
+    }
+    if (restoredHome) {
+      await ref.read(homeSettingProvider.notifier).reloadFromDisk();
     }
     if (data.snapshot == null) return;
     final action = ref.read(mitmModulesActionProvider.notifier);
@@ -143,6 +159,70 @@ class BackupAction extends _$BackupAction {
     if (ref.mounted) {
       unawaited(ref.read(resourcesActionProvider.notifier).autoUpdateModules());
     }
+  }
+
+  /// Copies the optional home files from a full backup, remembering the old
+  /// setting and colliding cover so a failed database restore can undo them.
+  Future<Future<void> Function()?> _copyStagedHome(String staging) async {
+    final stagedSetting = File(join(staging, homeSettingEntry));
+    if (!await stagedSetting.exists()) return null;
+    var setting = await readHomeSettingFile(staging);
+    if (setting == null) return null;
+    if (setting.coverName.isNotEmpty &&
+        !await File(homeCoverPath(staging, setting.coverName)).exists()) {
+      setting = setting.copyWith(coverName: '');
+    }
+    final homeDir = await appPath.homeDirPath;
+    final replaced = join(staging, 'replaced-home');
+    final originals = <File, File?>{};
+
+    final settingTarget = File(homeSettingFilePath(homeDir));
+    if (await settingTarget.exists()) {
+      final original = File(join(replaced, 'setting.json'));
+      await original.parent.create(recursive: true);
+      await settingTarget.copy(original.path);
+      originals[settingTarget] = original;
+    } else {
+      originals[settingTarget] = null;
+    }
+
+    File? coverSource;
+    if (setting.coverName.isNotEmpty) {
+      coverSource = File(homeCoverPath(staging, setting.coverName));
+      final coverTarget = File(homeCoverPath(homeDir, setting.coverName));
+      final original = File(join(replaced, 'covers', setting.coverName));
+      if (await coverTarget.exists()) {
+        await original.parent.create(recursive: true);
+        await coverTarget.copy(original.path);
+        originals[coverTarget] = original;
+      } else {
+        originals[coverTarget] = null;
+      }
+    }
+
+    Future<void> undo() async {
+      for (final MapEntry(key: target, value: original) in originals.entries) {
+        if (original == null) {
+          await target.safeDelete();
+        } else {
+          await original.parent.create(recursive: true);
+          await original.copy(target.path);
+        }
+      }
+    }
+
+    try {
+      if (coverSource != null) {
+        final target = File(homeCoverPath(homeDir, setting.coverName));
+        await target.parent.create(recursive: true);
+        await coverSource.copy(target.path);
+      }
+      await writeHomeSettingFile(homeDir, setting);
+    } catch (_) {
+      await undo();
+      rethrow;
+    }
+    return undo;
   }
 
   void _restoreSettings(Config config, Object? patchJson) {

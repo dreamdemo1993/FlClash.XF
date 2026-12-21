@@ -17,6 +17,50 @@ import 'home_setting.dart';
 
 const _sheetInset = 16.0;
 
+/// Android can discard this process while the system gallery is in front.
+/// Pick that result up on the next launch instead of dropping the selection.
+Future<void> recoverLostHomeCover(
+  BuildContext context,
+  HomeSettingNotifier notifier,
+) async {
+  if (!Platform.isAndroid) return;
+  try {
+    final response = await ImagePicker().retrieveLostData();
+    final files = response.files;
+    if (files == null || files.isEmpty) return;
+    if (!context.mounted) return;
+    await _cropAndSaveCover(context, notifier, files.first);
+  } catch (_) {
+    // A missing or unreadable lost result is equivalent to cancelling a pick.
+  }
+}
+
+Future<void> _cropAndSaveCover(
+  BuildContext context,
+  HomeSettingNotifier notifier,
+  XFile picked,
+) async {
+  final appLocalizations = currentAppLocalizations;
+  try {
+    final cropped = await Navigator.of(context).push<Uint8List>(
+      PageRouteBuilder<Uint8List>(
+        fullscreenDialog: true,
+        pageBuilder: (_, _, _) => HomeCropPage(path: picked.path),
+        transitionsBuilder: (_, animation, _, child) {
+          return FadeTransition(opacity: animation, child: child);
+        },
+      ),
+    );
+    if (cropped == null || !context.mounted) return;
+    final saved = await notifier.setCoverFromBytes(cropped);
+    if (!saved) {
+      dialogs.showAlert(message: TextSpan(text: appLocalizations.homeImageFailed));
+    }
+  } catch (_) {
+    dialogs.showAlert(message: TextSpan(text: appLocalizations.homeImageFailed));
+  }
+}
+
 /// Opens the home tab's settings: the cover, the quote and its author.
 Future<void> showHomeSettingSheet(BuildContext context) {
   return showSheet<void>(
@@ -42,6 +86,7 @@ class _HomeSettingSheetState extends ConsumerState<HomeSettingSheet> {
   late final TextEditingController _authorController;
   final _quoteFocus = FocusNode();
   final _authorFocus = FocusNode();
+  var _picking = false;
 
   @override
   void initState() {
@@ -52,6 +97,22 @@ class _HomeSettingSheetState extends ConsumerState<HomeSettingSheet> {
     _authorController = TextEditingController(text: setting.author);
     _quoteFocus.addListener(_handleFocusChanged);
     _authorFocus.addListener(_handleFocusChanged);
+    ref.listenManual(homeSettingProvider, (_, next) {
+      _syncController(_quoteController, next.quote);
+      _syncController(_authorController, next.author);
+    });
+  }
+
+  void _syncController(TextEditingController controller, String text) {
+    if (!mounted ||
+        controller.text == text ||
+        controller.value.composing.isValid) {
+      return;
+    }
+    controller.value = TextEditingValue(
+      text: text,
+      selection: TextSelection.collapsed(offset: text.length),
+    );
   }
 
   void _handleFocusChanged() {
@@ -71,34 +132,16 @@ class _HomeSettingSheetState extends ConsumerState<HomeSettingSheet> {
   }
 
   Future<void> _pickCover() async {
-    final appLocalizations = currentAppLocalizations;
+    if (_picking) return;
+    setState(() => _picking = true);
     try {
       final picked = await ImagePicker().pickImage(source: ImageSource.gallery);
-      if (picked == null || !mounted) {
-        return;
-      }
-      final bytes = await picked.readAsBytes();
-      if (!mounted) {
-        return;
-      }
-      final cropped = await Navigator.of(context).push<Uint8List>(
-        PageRouteBuilder<Uint8List>(
-          fullscreenDialog: true,
-          pageBuilder: (_, _, _) => HomeCropPage(bytes: bytes),
-          transitionsBuilder: (_, animation, _, child) {
-            return FadeTransition(opacity: animation, child: child);
-          },
-        ),
-      );
-      if (cropped == null || !mounted) {
-        return;
-      }
-      final saved = await _notifier.setCoverFromBytes(cropped);
-      if (!saved) {
-        _showPickFailed(appLocalizations);
-      }
+      if (picked == null || !mounted) return;
+      await _cropAndSaveCover(context, _notifier, picked);
     } catch (_) {
-      _showPickFailed(appLocalizations);
+      if (mounted) _showPickFailed(currentAppLocalizations);
+    } finally {
+      if (mounted) setState(() => _picking = false);
     }
   }
 
@@ -111,9 +154,25 @@ class _HomeSettingSheetState extends ConsumerState<HomeSettingSheet> {
     final appLocalizations = context.appLocalizations;
     final colors = DashboardColors.of(context);
     final colorScheme = context.colorScheme;
+    ref.listen<int>(homeSettingSaveFailureProvider, (previous, next) {
+      if (previous == next) return;
+      final appLocalizations = currentAppLocalizations;
+      unawaited(
+        dialogs.showAlert(
+          message: TextSpan(text: appLocalizations.homeSaveFailed),
+        ),
+      );
+    });
+    final ready = ref.watch(homeSettingReadyProvider);
+    if (!ready) {
+      return Scaffold(
+        backgroundColor: colors.page,
+        title: appLocalizations.homeSettings,
+        body: const Center(child: ActivityIndicator(size: 24)),
+      );
+    }
     final setting = ref.watch(homeSettingProvider);
-    final hasCustomCover =
-        setting.coverPath.isNotEmpty && File(setting.coverPath).existsSync();
+    final hasCustomCover = setting.coverName.isNotEmpty;
     return Scaffold(
       backgroundColor: colors.page,
       title: appLocalizations.homeSettings,
@@ -140,7 +199,7 @@ class _HomeSettingSheetState extends ConsumerState<HomeSettingSheet> {
               glyph: AppGlyphs.photo,
               title: appLocalizations.homePickImage,
               subtitle: appLocalizations.homePickImageDesc,
-              onPressed: _pickCover,
+              onPressed: _picking ? null : _pickCover,
             ),
             const SizedBox(height: 8),
             _SheetRow(
@@ -149,7 +208,9 @@ class _HomeSettingSheetState extends ConsumerState<HomeSettingSheet> {
               subtitle: hasCustomCover
                   ? appLocalizations.homeUsingCustomImage
                   : appLocalizations.homeRestoreDefaultDesc,
-              onPressed: hasCustomCover ? _notifier.restoreDefaultCover : null,
+              onPressed: hasCustomCover
+                  ? () => unawaited(_notifier.restoreDefaultCover())
+                  : null,
             ),
             const SizedBox(height: 22),
             _SectionLabel(
@@ -162,10 +223,8 @@ class _HomeSettingSheetState extends ConsumerState<HomeSettingSheet> {
               focusNode: _quoteFocus,
               hintText: appLocalizations.homeQuotePlaceholder,
               maxWidth: homeQuoteMaxWidth,
-              maxChars: homeQuoteMaxChars,
               onChanged: (value) {
                 _notifier.setQuote(value);
-                setState(() {});
               },
             ),
             const SizedBox(height: 18),
@@ -179,10 +238,8 @@ class _HomeSettingSheetState extends ConsumerState<HomeSettingSheet> {
               focusNode: _authorFocus,
               hintText: appLocalizations.homeAuthorPlaceholder,
               maxWidth: homeAuthorMaxWidth,
-              maxChars: homeAuthorMaxChars,
               onChanged: (value) {
                 _notifier.setAuthor(value);
-                setState(() {});
               },
             ),
             const SizedBox(height: 14),
@@ -345,7 +402,6 @@ class _InputField extends StatelessWidget {
     required this.focusNode,
     required this.hintText,
     required this.maxWidth,
-    required this.maxChars,
     required this.onChanged,
   });
 
@@ -353,7 +409,6 @@ class _InputField extends StatelessWidget {
   final FocusNode focusNode;
   final String hintText;
   final int maxWidth;
-  final int maxChars;
   final ValueChanged<String> onChanged;
 
   @override
@@ -361,7 +416,6 @@ class _InputField extends StatelessWidget {
     final colors = DashboardColors.of(context);
     final colorScheme = context.colorScheme;
     final focused = focusNode.hasFocus;
-    final count = controller.text.characters.length;
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: focusNode.requestFocus,
@@ -395,16 +449,19 @@ class _InputField extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 8),
-            Text(
-              '$count/$maxChars',
-              style: AppTextStyle.caption1
-                  .of(context)
-                  .toTabular
-                  .copyWith(
-                    color: focused
-                        ? colorScheme.primary
-                        : colorScheme.onSurfaceVariant,
-                  ),
+            ValueListenableBuilder<TextEditingValue>(
+              valueListenable: controller,
+              builder: (context, value, _) => Text(
+                '${displayWidthOf(value.text)}/$maxWidth',
+                style: AppTextStyle.caption1
+                    .of(context)
+                    .toTabular
+                    .copyWith(
+                      color: focused
+                          ? colorScheme.primary
+                          : colorScheme.onSurfaceVariant,
+                    ),
+              ),
             ),
           ],
         ),

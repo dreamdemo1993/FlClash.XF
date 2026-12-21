@@ -174,6 +174,13 @@ Future<MigrationData> readBackupArchive({
   bool includeIconSets = true,
 }) async {
   await _extract(archivePath, stagingDirPath);
+  try {
+    await readHomeSettingFile(stagingDirPath);
+  } on FormatException {
+    throw const BackupException(BackupFailure.invalid);
+  } on FileSystemException {
+    throw const BackupException(BackupFailure.invalid);
+  }
   final configFile = File(join(stagingDirPath, configJsonName));
   if (!await configFile.exists()) {
     throw const BackupException(BackupFailure.invalid);

@@ -54,7 +54,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get homeQuote => '一句话';
 
   @override
-  String get homeQuoteHint => '单行 · 最多 18 个全角字';
+  String get homeQuoteHint => '单行 · 最长 36 个半角宽度（全角/Emoji 算 2）';
 
   @override
   String get homeQuotePlaceholder => '写一句话…';
@@ -63,16 +63,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get homeAuthor => '作者';
 
   @override
-  String get homeAuthorHint => '最多 8 个全角字';
+  String get homeAuthorHint => '最长 16 个半角宽度（全角/Emoji 算 2）';
 
   @override
   String get homeAuthorPlaceholder => '署名';
 
   @override
-  String get homeTextNote => '文案不换行，达到上限后输入框不再接受输入；作者会自动显示为「— 作者」。';
+  String get homeTextNote => '右侧数字是已用宽度：中文和 Emoji 通常占 2，英文占 1。文案不换行；作者会自动显示为「— 作者」。';
 
   @override
   String get homeImageFailed => '无法读取所选图片';
+
+  @override
+  String get homeSaveFailed => '首页设置保存失败，已保留之前的设置。';
 
   @override
   String get homeCropTitle => '调整展示范围';

@@ -12,14 +12,15 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:image/image.dart' as img;
 
-const homeCropAspectRatio = 358 / 656;
-const homeCropFrameRadius = 34.0;
-const homeCropOutputWidth = 1080;
-const homeCropOutputHeight = 1979;
-const homeCropMaxZoom = 4.0;
+import 'home_spec.dart';
+
+const homeCropAspectRatio = HomeCardSpec.aspectRatio;
+const homeCropFrameRadius = HomeCardSpec.radius;
+const homeCropOutputWidth = HomeCardSpec.outputWidth;
+const homeCropOutputHeight = HomeCardSpec.outputHeight;
+const homeCropMaxZoom = HomeCardSpec.maxZoom;
 const _cropFramePadding = 16.0;
 const _cropJpegQuality = 88;
-const _cropMaxSourceSide = 2048;
 const _cropPageColor = Color(0xFF0B0B0D);
 const _cropTextColor = Color(0xFFFFFFFF);
 const _cropMutedColor = Color(0xB3FFFFFF);
@@ -102,6 +103,55 @@ HomeCropTransform zoomHomeCrop({
   );
 }
 
+/// Keeps the same part of the photo centred when rotation or split screen
+/// changes the frame size.
+HomeCropTransform fitHomeCropTransform({
+  required HomeCropTransform transform,
+  required Size oldFrame,
+  required Size newFrame,
+  required double srcWidth,
+  required double srcHeight,
+}) {
+  if (oldFrame.isEmpty || newFrame.isEmpty || oldFrame == newFrame) {
+    return transform;
+  }
+  final oldScale =
+      homeCropBaseScale(
+        viewWidth: oldFrame.width,
+        viewHeight: oldFrame.height,
+        srcWidth: srcWidth,
+        srcHeight: srcHeight,
+      ) *
+      transform.zoom;
+  final newScale =
+      homeCropBaseScale(
+        viewWidth: newFrame.width,
+        viewHeight: newFrame.height,
+        srcWidth: srcWidth,
+        srcHeight: srcHeight,
+      ) *
+      transform.zoom;
+  final sourceCenter = Offset(
+    srcWidth / 2 - transform.offset.dx / oldScale,
+    srcHeight / 2 - transform.offset.dy / oldScale,
+  );
+  final offset = Offset(
+    (srcWidth / 2 - sourceCenter.dx) * newScale,
+    (srcHeight / 2 - sourceCenter.dy) * newScale,
+  );
+  return HomeCropTransform(
+    zoom: transform.zoom,
+    offset: clampHomeCropOffset(
+      offset: offset,
+      zoom: transform.zoom,
+      viewWidth: newFrame.width,
+      viewHeight: newFrame.height,
+      srcWidth: srcWidth,
+      srcHeight: srcHeight,
+    ),
+  );
+}
+
 Rect homeCropSourceRect({
   required Offset offset,
   required double zoom,
@@ -145,27 +195,48 @@ Rect homeCropFrameRect(Size available) {
   );
 }
 
-Future<ui.Image> decodeHomeCropImage(
-  Uint8List bytes, {
-  int maxSide = _cropMaxSourceSide,
-}) async {
-  final buffer = await ui.ImmutableBuffer.fromUint8List(bytes);
+Future<Size> readHomeCropImageSize(String path) async {
+  final buffer = await ui.ImmutableBuffer.fromFilePath(path);
   try {
     final descriptor = await ui.ImageDescriptor.encoded(buffer);
     try {
-      final longest = math.max(descriptor.width, descriptor.height);
+      return Size(descriptor.width.toDouble(), descriptor.height.toDouble());
+    } finally {
+      descriptor.dispose();
+    }
+  } finally {
+    buffer.dispose();
+  }
+}
+
+Future<ui.Image> decodeHomeCropFile(
+  String path, {
+  int? maxSide,
+  int? targetWidth,
+  int? targetHeight,
+}) async {
+  final buffer = await ui.ImmutableBuffer.fromFilePath(path);
+  try {
+    final descriptor = await ui.ImageDescriptor.encoded(buffer);
+    try {
       final ui.Codec codec;
-      if (longest > maxSide) {
+      if (targetWidth != null || targetHeight != null) {
+        codec = await descriptor.instantiateCodec(
+          targetWidth: targetWidth,
+          targetHeight: targetHeight,
+        );
+      } else if (maxSide != null &&
+          math.max(descriptor.width, descriptor.height) > maxSide) {
+        final longest = math.max(descriptor.width, descriptor.height);
         final scale = maxSide / longest;
-        if (descriptor.width >= descriptor.height) {
-          codec = await descriptor.instantiateCodec(
-            targetWidth: math.max(1, (descriptor.width * scale).round()),
-          );
-        } else {
-          codec = await descriptor.instantiateCodec(
-            targetHeight: math.max(1, (descriptor.height * scale).round()),
-          );
-        }
+        codec = await descriptor.instantiateCodec(
+          targetWidth: descriptor.width >= descriptor.height
+              ? math.max(1, (descriptor.width * scale).round())
+              : null,
+          targetHeight: descriptor.height > descriptor.width
+              ? math.max(1, (descriptor.height * scale).round())
+              : null,
+        );
       } else {
         codec = await descriptor.instantiateCodec();
       }
@@ -181,6 +252,73 @@ Future<ui.Image> decodeHomeCropImage(
   } finally {
     buffer.dispose();
   }
+}
+
+Rect homeCropNormalizedSource(Rect source, Size preview) {
+  return Rect.fromLTRB(
+    (source.left / preview.width).clamp(0.0, 1.0).toDouble(),
+    (source.top / preview.height).clamp(0.0, 1.0).toDouble(),
+    (source.right / preview.width).clamp(0.0, 1.0).toDouble(),
+    (source.bottom / preview.height).clamp(0.0, 1.0).toDouble(),
+  );
+}
+
+/// Chooses an export decode that is large enough to fill the output inside the
+/// selected region, no larger than the original, and bounded by a pixel budget.
+({int width, int height}) homeCropExportDecodeSize({
+  required double srcWidth,
+  required double srcHeight,
+  required Rect normalizedSource,
+  int outputWidth = HomeCardSpec.outputWidth,
+  int outputHeight = HomeCardSpec.outputHeight,
+  int maxPixels = HomeCardSpec.exportMaxPixels,
+}) {
+  final regionWidth = math.max(1.0, normalizedSource.width * srcWidth);
+  final regionHeight = math.max(1.0, normalizedSource.height * srcHeight);
+  final needed = math.max(
+    outputWidth / regionWidth,
+    outputHeight / regionHeight,
+  );
+  final previewScale = math.min(
+    1.0,
+    HomeCardSpec.previewMaxSide / math.max(srcWidth, srcHeight),
+  );
+  final budget = math.sqrt(maxPixels / (srcWidth * srcHeight));
+  final scale = math.min(
+    1.0,
+    math.min(math.max(needed, previewScale), budget),
+  );
+  var width = math.max(
+    1,
+    math.min(srcWidth.round(), (srcWidth * scale).round()),
+  );
+  var height = math.max(
+    1,
+    math.min(srcHeight.round(), (srcHeight * scale).round()),
+  );
+  if (width * height > maxPixels) {
+    final shrink = math.sqrt(maxPixels / (width * height));
+    width = math.max(1, (width * shrink).floor());
+    height = math.max(1, (height * shrink).floor());
+  }
+  return (width: width, height: height);
+}
+
+Rect homeCropExportSource(Rect normalizedSource, Size decoded) {
+  return Rect.fromLTRB(
+    (normalizedSource.left * decoded.width)
+        .clamp(0.0, decoded.width)
+        .toDouble(),
+    (normalizedSource.top * decoded.height)
+        .clamp(0.0, decoded.height)
+        .toDouble(),
+    (normalizedSource.right * decoded.width)
+        .clamp(0.0, decoded.width)
+        .toDouble(),
+    (normalizedSource.bottom * decoded.height)
+        .clamp(0.0, decoded.height)
+        .toDouble(),
+  );
 }
 
 Future<Uint8List> renderHomeCropRgba({
@@ -239,9 +377,9 @@ Future<Uint8List> encodeHomeCropJpeg(
 }
 
 class HomeCropPage extends StatefulWidget {
-  const HomeCropPage({super.key, required this.bytes});
+  const HomeCropPage({super.key, required this.path});
 
-  final Uint8List bytes;
+  final String path;
 
   @override
   State<HomeCropPage> createState() => _HomeCropPageState();
@@ -257,6 +395,7 @@ class _HomeCropPageState extends State<HomeCropPage> {
   var _startOffset = Offset.zero;
   var _startFocal = Offset.zero;
   var _frame = Rect.zero;
+  Size? _originalSize;
 
   @override
   void initState() {
@@ -272,12 +411,19 @@ class _HomeCropPageState extends State<HomeCropPage> {
 
   Future<void> _decode() async {
     try {
-      final image = await decodeHomeCropImage(widget.bytes);
+      final originalSize = await readHomeCropImageSize(widget.path);
+      final image = await decodeHomeCropFile(
+        widget.path,
+        maxSide: HomeCardSpec.previewMaxSide,
+      );
       if (!mounted) {
         image.dispose();
         return;
       }
-      setState(() => _image = image);
+      setState(() {
+        _originalSize = originalSize;
+        _image = image;
+      });
     } catch (_) {
       if (mounted) {
         setState(() => _failed = true);
@@ -323,8 +469,9 @@ class _HomeCropPageState extends State<HomeCropPage> {
 
   Future<void> _done() async {
     final image = _image;
+    final originalSize = _originalSize;
     final frame = _frame;
-    if (image == null || frame.isEmpty || _busy) {
+    if (image == null || originalSize == null || frame.isEmpty || _busy) {
       return;
     }
     final background = DashboardColors.of(context).card;
@@ -338,18 +485,40 @@ class _HomeCropPageState extends State<HomeCropPage> {
         srcWidth: image.width.toDouble(),
         srcHeight: image.height.toDouble(),
       );
-      final rgba = await renderHomeCropRgba(
-        image: image,
-        source: source,
-        background: background,
-        width: homeCropOutputWidth,
-        height: homeCropOutputHeight,
+      final normalized = homeCropNormalizedSource(
+        source,
+        Size(image.width.toDouble(), image.height.toDouble()),
       );
-      final jpeg = await encodeHomeCropJpeg(
-        rgba,
-        homeCropOutputWidth,
-        homeCropOutputHeight,
+      final target = homeCropExportDecodeSize(
+        srcWidth: originalSize.width,
+        srcHeight: originalSize.height,
+        normalizedSource: normalized,
       );
+      final original = await decodeHomeCropFile(
+        widget.path,
+        targetWidth: target.width,
+        targetHeight: target.height,
+      );
+      final Uint8List jpeg;
+      try {
+        final rgba = await renderHomeCropRgba(
+          image: original,
+          source: homeCropExportSource(
+            normalized,
+            Size(original.width.toDouble(), original.height.toDouble()),
+          ),
+          background: background,
+          width: homeCropOutputWidth,
+          height: homeCropOutputHeight,
+        );
+        jpeg = await encodeHomeCropJpeg(
+          rgba,
+          homeCropOutputWidth,
+          homeCropOutputHeight,
+        );
+      } finally {
+        original.dispose();
+      }
       if (!mounted) {
         return;
       }
@@ -434,14 +603,32 @@ class _HomeCropPageState extends State<HomeCropPage> {
       builder: (context, constraints) {
         final size = Size(constraints.maxWidth, constraints.maxHeight);
         final frame = homeCropFrameRect(size);
-        _frame = frame;
+        if (_frame != frame) {
+          final oldFrame = _frame;
+          _frame = frame;
+          if (!oldFrame.isEmpty && !_busy) {
+            final fitted = fitHomeCropTransform(
+              transform: HomeCropTransform(zoom: _zoom, offset: _offset),
+              oldFrame: oldFrame.size,
+              newFrame: frame.size,
+              srcWidth: image.width.toDouble(),
+              srcHeight: image.height.toDouble(),
+            );
+            _zoom = fitted.zoom;
+            _offset = fitted.offset;
+          }
+        }
         return SizedBox(
           width: size.width,
           height: size.height,
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
-            onScaleStart: (details) => _onScaleStart(details, frame),
-            onScaleUpdate: (details) => _onScaleUpdate(details, frame, image),
+            onScaleStart: _busy
+                ? null
+                : (details) => _onScaleStart(details, frame),
+            onScaleUpdate: _busy
+                ? null
+                : (details) => _onScaleUpdate(details, frame, image),
             child: CustomPaint(
               painter: _CropPainter(
                 image: image,

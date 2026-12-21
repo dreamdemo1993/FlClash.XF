@@ -41,7 +41,7 @@ class UpdateAction extends _$UpdateAction {
     Map<String, dynamic>? release;
     try {
       release = await request.checkForUpdate(
-        ref.read(appSettingProvider).updateChannel,
+        UpdateChannel.stable,
         installedVersion: globalState.packageInfo.version,
       );
     } catch (error) {
@@ -130,7 +130,7 @@ class UpdateAction extends _$UpdateAction {
     final String tag;
     try {
       final release = await request.newestRelease(
-        ref.read(appSettingProvider).updateChannel,
+        UpdateChannel.stable,
       );
       tag = release['tag_name'] as String;
     } catch (error) {

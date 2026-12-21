@@ -228,42 +228,45 @@ void main() {
     return workflow['jobs'] as YamlMap;
   }
 
-  YamlList releaseSteps() => workflowJobs()['upload']['steps'] as YamlList;
+  List<YamlMap> stepsOf(String job) =>
+      (workflowJobs()[job] as YamlMap)['steps'] is YamlList
+      ? ((workflowJobs()[job] as YamlMap)['steps'] as YamlList)
+            .cast<YamlMap>()
+            .toList()
+      : const [];
 
-  test('a release waits for every check a push runs', () {
+  test('a release waits for the version and arm64 build', () {
     final jobs = workflowJobs();
-    final checks = jobs['dart']['if'];
-    final gated = [
-      for (final MapEntry(:key, :value) in jobs.entries)
-        if ((value as YamlMap)['if'] == checks) key,
-    ];
-
-    expect(gated, contains('rust-core'));
-    expect(jobs['upload']['needs'] as YamlList, containsAll(gated));
+    final release = jobs['release'] as YamlMap;
+    expect(release['needs'] as YamlList, containsAll(['version', 'android-arm64']));
+    expect(jobs.keys, isNot(contains('upload')));
   });
 
-  test('a release is announced once its packages are out, and pruned last', () {
-    final steps = [
-      for (final step in releaseSteps()) (step as YamlMap)['name'] as String?,
-    ];
-    int at(String name) {
-      expect(steps, contains(name));
-      return steps.indexOf(name);
-    }
-
-    final announced = at('Post to Telegram');
-    expect(announced, greaterThan(at('Release')));
-    expect(announced, greaterThan(at('Push to Homebrew tap')));
-    expect(announced, greaterThan(at('Push to fdroid repo')));
-    expect(at('Delete superseded prereleases'), steps.length - 1);
-  });
-
-  test('the prune fails when a page of the release list does', () {
-    final prune = releaseSteps().cast<YamlMap>().singleWhere(
-      (step) => step['name'] == 'Delete superseded prereleases',
+  test('a release publishes the APK and the checksums it verifies against', () {
+    final publish = stepsOf('release').singleWhere(
+      (step) => step['name'] == 'Publish the release',
     );
+    final files = (publish['with'] as YamlMap)['files'] as String;
+    expect(files, contains('./dist/*.apk'));
+    expect(files, contains('./dist/*-SHA256SUMS'));
+    final upload = stepsOf('android-arm64').singleWhere(
+      (step) => step['name'] == 'Upload the APK',
+    );
+    final paths = (upload['with'] as YamlMap)['path'] as String;
+    expect(paths, contains('./dist/*-SHA256SUMS'));
+  });
 
-    expect(prune['run'], contains('gh api --paginate'));
-    expect(prune['shell'], 'bash', reason: 'GitHub adds pipefail to bash');
+  test('release signing and the APK checks fail closed', () {
+    final signing = stepsOf('android-arm64').singleWhere(
+      (step) => step['name'] == 'Setup Android signing',
+    );
+    final run = signing['run'] as String;
+    expect(run, contains('exit 1'));
+    expect(run, contains('never falls back to the debug key'));
+    final names = [
+      for (final step in stepsOf('android-arm64')) step['name'] as String?,
+    ];
+    expect(names, contains('Verify checksum matches the APK'));
+    expect(names, contains('Verify installed package and signing'));
   });
 }

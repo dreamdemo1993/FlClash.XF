@@ -54,7 +54,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get homeQuote => 'Фраза';
 
   @override
-  String get homeQuoteHint => 'Одна строка · до 18 полноширинных символов';
+  String get homeQuoteHint => 'Одна строка · до 36 полуширинных единиц (CJK и эмодзи считаются за 2)';
 
   @override
   String get homeQuotePlaceholder => 'Введите фразу…';
@@ -63,16 +63,19 @@ class AppLocalizationsRu extends AppLocalizations {
   String get homeAuthor => 'Автор';
 
   @override
-  String get homeAuthorHint => 'До 8 полноширинных символов';
+  String get homeAuthorHint => 'До 16 полуширинных единиц (CJK и эмодзи считаются за 2)';
 
   @override
   String get homeAuthorPlaceholder => 'Ваше имя';
 
   @override
-  String get homeTextNote => 'Текст не переносится и перестаёт приниматься по достижении лимита; автор показывается как «— Автор».';
+  String get homeTextNote => 'Число справа — занятая ширина: CJK и эмодзи обычно занимают 2, латинские буквы 1. Текст не переносится; автор показывается как «— Автор».';
 
   @override
   String get homeImageFailed => 'Не удалось прочитать выбранное изображение';
+
+  @override
+  String get homeSaveFailed => 'Не удалось сохранить настройки главной. Предыдущие настройки сохранены.';
 
   @override
   String get homeCropTitle => 'Настройка области';

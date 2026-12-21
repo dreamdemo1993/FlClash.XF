@@ -54,7 +54,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get homeQuote => 'Citation';
 
   @override
-  String get homeQuoteHint => 'Une ligne · jusqu’à 18 caractères pleine largeur';
+  String get homeQuoteHint => 'Une ligne · jusqu’à 36 unités de demi-chasse (CJK et emoji comptent 2)';
 
   @override
   String get homeQuotePlaceholder => 'Écrivez une phrase…';
@@ -63,16 +63,19 @@ class AppLocalizationsFr extends AppLocalizations {
   String get homeAuthor => 'Auteur';
 
   @override
-  String get homeAuthorHint => 'Jusqu’à 8 caractères pleine largeur';
+  String get homeAuthorHint => 'Jusqu’à 16 unités de demi-chasse (CJK et emoji comptent 2)';
 
   @override
   String get homeAuthorPlaceholder => 'Votre nom';
 
   @override
-  String get homeTextNote => 'Le texte reste sur une ligne et n\'accepte plus de saisie à la limite ; l\'auteur s\'affiche « — Auteur ».';
+  String get homeTextNote => 'Le nombre à droite indique la largeur utilisée : CJK et emoji comptent 2, les lettres latines 1. Le texte reste sur une ligne ; l\'auteur s\'affiche « — Auteur ».';
 
   @override
   String get homeImageFailed => 'Impossible de lire l\'image sélectionnée';
+
+  @override
+  String get homeSaveFailed => 'Impossible d\'enregistrer les réglages de l\'accueil. Les réglages précédents sont conservés.';
 
   @override
   String get homeCropTitle => 'Ajuster le cadrage';

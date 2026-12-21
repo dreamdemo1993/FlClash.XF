@@ -68,23 +68,18 @@ void main() {
     );
   });
 
-  test('CI runs the unit tests of every Android module that has them', () {
+  test('CI keeps the fork on its Android arm64 release contract', () {
     final workflow =
         loadYaml(File('.github/workflows/build.yaml').readAsStringSync())
             as YamlMap;
-    final gradlew = (workflow['jobs']['android']['steps'] as YamlList)
-        .cast<YamlMap>()
-        .map((step) => step['run'] as String? ?? '')
-        .singleWhere((run) => run.contains('./gradlew'));
-    final modules = [
-      for (final entry in Directory('android/tests').listSync())
-        if (entry is Directory)
-          entry.uri.pathSegments.lastWhere((segment) => segment.isNotEmpty),
+    final jobs = workflow['jobs'] as YamlMap;
+    expect(jobs.keys, containsAll(['version', 'android-arm64', 'release']));
+    expect(jobs.keys, isNot(contains('desktop')));
+    final steps = (jobs['android-arm64'] as YamlMap)['steps'] as YamlList;
+    final names = [
+      for (final step in steps.cast<YamlMap>()) step['name'] as String?,
     ];
-
-    expect(modules, contains('core'));
-    for (final module in modules) {
-      expect(gradlew, contains(':$module:testDebugUnitTest'));
-    }
+    expect(names, contains('Verify checksum matches the APK'));
+    expect(names, contains('Verify installed package and signing'));
   });
 }

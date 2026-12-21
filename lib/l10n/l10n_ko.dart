@@ -54,7 +54,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get homeQuote => '한마디';
 
   @override
-  String get homeQuoteHint => '한 줄 · 전각 18자까지';
+  String get homeQuoteHint => '한 줄 · 반각 폭 36까지 (전각/이모지는 2)';
 
   @override
   String get homeQuotePlaceholder => '한마디를 입력…';
@@ -63,16 +63,19 @@ class AppLocalizationsKo extends AppLocalizations {
   String get homeAuthor => '작성자';
 
   @override
-  String get homeAuthorHint => '전각 8자까지';
+  String get homeAuthorHint => '반각 폭 16까지 (전각/이모지는 2)';
 
   @override
   String get homeAuthorPlaceholder => '이름';
 
   @override
-  String get homeTextNote => '문구는 줄바꿈되지 않으며 한도에 도달하면 더 입력할 수 없습니다. 작성자는 "— 작성자"로 표시됩니다.';
+  String get homeTextNote => '오른쪽 숫자는 사용한 폭입니다. 한글과 이모지는 보통 2, 영문은 1입니다. 문구는 줄바꿈되지 않으며 작성자는 "— 작성자"로 표시됩니다.';
 
   @override
   String get homeImageFailed => '선택한 이미지를 읽을 수 없습니다';
+
+  @override
+  String get homeSaveFailed => '홈 설정을 저장하지 못했습니다. 이전 설정을 유지합니다.';
 
   @override
   String get homeCropTitle => '표시 범위 조정';

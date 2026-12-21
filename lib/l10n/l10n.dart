@@ -237,6 +237,8 @@ abstract class AppLocalizations {
   /// **'Could not read the selected image'**
   String get homeImageFailed;
 
+  String get homeSaveFailed;
+
   /// No description provided for @homeCropTitle.
   ///
   /// In en, this message translates to:

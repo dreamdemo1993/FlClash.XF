@@ -101,15 +101,15 @@ hooks:
 
   test('packages only a tag the release workflow publishes', () {
     for (final tag in [
-      'v0.9.6',
-      'v0.9.6-pre.1',
-      'v0.9.6-pre.1+2',
       'xf.0.9.7.1',
       'xf.0.9.8.12',
     ]) {
       expect(checkReleaseTag(tag), tag);
     }
     for (final tag in [
+      'v0.9.6',
+      'v0.9.6-pre.1',
+      'v0.9.6-pre.1+2',
       'v0.9.5-rs.1',
       'v0.9.5-rs.1+2',
       '0.9.6',

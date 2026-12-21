@@ -54,7 +54,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeQuote => 'Quote';
 
   @override
-  String get homeQuoteHint => 'Single line · up to 18 full-width characters';
+  String get homeQuoteHint => 'Single line · up to 36 half-width units (CJK and emoji count as 2)';
 
   @override
   String get homeQuotePlaceholder => 'Write a line…';
@@ -63,16 +63,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeAuthor => 'Author';
 
   @override
-  String get homeAuthorHint => 'Up to 8 full-width characters';
+  String get homeAuthorHint => 'Up to 16 half-width units (CJK and emoji count as 2)';
 
   @override
   String get homeAuthorPlaceholder => 'Your name';
 
   @override
-  String get homeTextNote => 'Text stays on one line and stops accepting input at the limit; the author is shown as "— Author".';
+  String get homeTextNote => 'The number on the right is the width used: CJK and emoji usually count as 2, Latin letters as 1. Text stays on one line; the author is shown as "— Author".';
 
   @override
   String get homeImageFailed => 'Could not read the selected image';
+
+  @override
+  String get homeSaveFailed => 'Could not save the home settings. The previous settings were kept.';
 
   @override
   String get homeCropTitle => 'Adjust crop';

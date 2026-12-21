@@ -75,10 +75,6 @@ android {
             isShrinkResources = true
             if (hasReleaseSigning) {
                 signingConfig = signingConfigs.getByName("release")
-            } else {
-                // Still installs as com.follow.clash.xf: the fork's id is already
-                // distinct from the official app, so no .dev suffix is needed.
-                signingConfig = signingConfigs.getByName("debug")
             }
 
             proguardFiles(
@@ -92,6 +88,17 @@ android {
         // Unit tests live under android/tests/ instead of each module's src/test.
         getByName("test").java.setSrcDirs(listOf("../tests/app"))
         getByName("test").kotlin.setSrcDirs(listOf("../tests/app"))
+    }
+}
+
+gradle.taskGraph.whenReady {
+    if (!hasReleaseSigning && allTasks.any { it.name.contains("Release") }) {
+        throw GradleException(
+            "Release signing is not configured. Put keystore.jks and the " +
+                "signing properties in android/local.properties, or build a " +
+                "debug .dev APK for development. Formal .xf builds never use " +
+                "the temporary debug key. See XF_GUIDE.md."
+        )
     }
 }
 

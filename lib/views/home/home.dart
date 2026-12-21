@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
 
@@ -13,12 +14,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'home_setting.dart';
 import 'home_sheet.dart';
+import 'home_spec.dart';
 
 const _defaultCoverAsset = 'assets/images/home_default.jpg';
-const _cardAspectRatio = 358 / 656;
-const _cardRadius = 34.0;
+const _cardAspectRatio = HomeCardSpec.aspectRatio;
+const _cardRadius = HomeCardSpec.radius;
 const _cardMargin = 16.0;
-const _maxCardWidth = 358.0;
+const _maxCardWidth = HomeCardSpec.width;
 const _cardTopGap = 8.0;
 const _cardBottomGap = 12.0;
 
@@ -31,20 +33,31 @@ const _quoteInset = 20.0;
 const _quoteBottom = 28.0;
 const _quoteGap = 12.0;
 
-class HomeView extends ConsumerWidget {
+class HomeView extends ConsumerStatefulWidget {
   const HomeView({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<HomeView> createState() => _HomeViewState();
+}
+
+class _HomeViewState extends ConsumerState<HomeView> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      unawaited(
+        recoverLostHomeCover(context, ref.read(homeSettingProvider.notifier)),
+      );
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final colors = DashboardColors.of(context);
-    final setting = ref.watch(homeSettingProvider);
-    final running = ref.watch(isStartProvider);
-    final suspended = running && ref.watch(servicePausedProvider);
-    final animate =
-        ref.watch(
-          androidServiceViewProvider.select((state) => state.animation),
-        ) ??
-        running;
+    final coverName = ref.watch(
+      homeSettingProvider.select((setting) => setting.coverName),
+    );
     return ColoredBox(
       color: colors.page,
       child: LayoutBuilder(
@@ -79,9 +92,7 @@ class HomeView extends ConsumerWidget {
                 height: height,
                 child: _HomeCard(
                   width: width,
-                  setting: setting,
-                  running: animate,
-                  suspended: suspended,
+                  coverName: coverName,
                   onOpenSettings: () => showHomeSettingSheet(context),
                 ),
               ),
@@ -96,16 +107,12 @@ class HomeView extends ConsumerWidget {
 class _HomeCard extends StatelessWidget {
   const _HomeCard({
     required this.width,
-    required this.setting,
-    required this.running,
-    required this.suspended,
+    required this.coverName,
     required this.onOpenSettings,
   });
 
   final double width;
-  final HomeSetting setting;
-  final bool running;
-  final bool suspended;
+  final String coverName;
   final VoidCallback onOpenSettings;
 
   void _openSettings() {
@@ -121,8 +128,6 @@ class _HomeCard extends StatelessWidget {
       0.0,
       width - _quoteInset - _powerSlot - _powerInset - _quoteGap,
     );
-    final quote = setting.quote.trim();
-    final author = setting.author.trim();
     return DecoratedBox(
       decoration: ShapeDecoration(
         color: colors.card,
@@ -144,33 +149,24 @@ class _HomeCard extends StatelessWidget {
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
-                    _HomeCover(path: setting.coverPath),
+                    _HomeCover(name: coverName),
                     IgnorePointer(child: _CardFade(color: colors.card)),
                   ],
                 ),
               ),
             ),
-            if (quote.isNotEmpty || author.isNotEmpty)
-              Positioned(
-                left: _quoteInset,
-                bottom: _quoteBottom,
-                width: quoteWidth,
-                child: IgnorePointer(
-                  child: _QuoteBlock(quote: quote, author: author),
-                ),
-              ),
+            Positioned(
+              left: _quoteInset,
+              bottom: _quoteBottom,
+              width: quoteWidth,
+              child: const IgnorePointer(child: _HomeWords()),
+            ),
             Positioned(
               right: _powerInset,
               bottom: _powerInset,
               child: SizedBox.square(
                 dimension: _powerSlot,
-                child: Center(
-                  child: BloomStartToggle(
-                    size: _powerSize,
-                    running: running,
-                    suspended: suspended,
-                  ),
-                ),
+                child: const Center(child: _HomePower()),
               ),
             ),
           ],
@@ -180,18 +176,53 @@ class _HomeCard extends StatelessWidget {
   }
 }
 
-class _HomeCover extends StatelessWidget {
-  const _HomeCover({required this.path});
-
-  final String path;
+class _HomeWords extends ConsumerWidget {
+  const _HomeWords();
 
   @override
-  Widget build(BuildContext context) {
-    if (path.isNotEmpty) {
-      final file = File(path);
-      if (file.existsSync()) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final (quote, author) = ref.watch(
+      homeSettingProvider.select(
+        (setting) => (setting.quote.trim(), setting.author.trim()),
+      ),
+    );
+    if (quote.isEmpty && author.isEmpty) return const SizedBox.shrink();
+    return _QuoteBlock(quote: quote, author: author);
+  }
+}
+
+class _HomePower extends ConsumerWidget {
+  const _HomePower();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final running = ref.watch(isStartProvider);
+    final suspended = running && ref.watch(servicePausedProvider);
+    final animate =
+        ref.watch(
+          androidServiceViewProvider.select((state) => state.animation),
+        ) ??
+        running;
+    return BloomStartToggle(
+      size: _powerSize,
+      running: animate,
+      suspended: suspended,
+    );
+  }
+}
+
+class _HomeCover extends ConsumerWidget {
+  const _HomeCover({required this.name});
+
+  final String name;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (name.isNotEmpty) {
+      final dir = ref.watch(homeDataDirectoryProvider).asData?.value;
+      if (dir != null) {
         return Image.file(
-          file,
+          File(homeCoverPath(dir, name)),
           fit: BoxFit.cover,
           gaplessPlayback: true,
           filterQuality: FilterQuality.medium,

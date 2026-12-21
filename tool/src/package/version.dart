@@ -22,8 +22,8 @@ String pubspecDescriptionOf(String root) {
 }
 
 String checkReleaseTag(String tag) {
-  final prefixed = tag.startsWith('v') || tag.startsWith('xf.');
-  if (!prefixed || ReleaseVersion.tryParse(tag)?.isPublished != true) {
+  final version = ReleaseVersion.tryParse(tag);
+  if (version?.isXf != true || version?.isPublished != true) {
     throw PackageError(
       'tag $tag is not xf.<upstream version>.<build> such as xf.0.9.7.1',
     );
