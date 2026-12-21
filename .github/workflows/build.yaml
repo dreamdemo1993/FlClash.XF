@@ -50,11 +50,11 @@ jobs:
             committed="$(sed -n 's/^version: .*+\([0-9]*\)$/\1/p' pubspec.yaml)"
             # Stay above the historical date-based codes already installed.
             # A workflow run number only grows, so every new tagged run gets a
-            # strictly larger code. 2,090,000,000 + run number stays within
-            # Android and Play's 2,100,000,000 limit for ten million runs.
+            # strictly larger code. Flutter's split-per-abi adds 2000 to the
+            # arm64-v8a APK versionCode, so budget for it below Play's limit.
             build=$((2090000000 + GITHUB_RUN_NUMBER))
-            if ((build > 2100000000)); then
-              echo "::error::$build exceeds Android's versionCode limit"
+            if ((build + 2000 > 2100000000)); then
+              echo "::error::$((build + 2000)) exceeds Android's versionCode limit"
               exit 1
             fi
             if ((build <= ${committed:-0})); then
@@ -189,7 +189,9 @@ jobs:
           tools="$(ls -d "$sdk"/build-tools/* | sort -V | tail -1)"
           badging="$("$tools/aapt" dump badging "$apk")"
           echo "$badging" | grep -F "package: name='com.follow.clash.xf'"
-          echo "$badging" | grep -F "versionCode='${EXPECTED_BUILD#*+}'"
+          # Flutter split-per-abi offsets arm64-v8a output by 2000.
+          expected_code=$((${EXPECTED_BUILD#*+} + 2000))
+          echo "$badging" | grep -F "versionCode='$expected_code'"
           if [[ "$GITHUB_REF_TYPE" == 'tag' ]]; then
             echo "$badging" | grep -F "versionName='$GITHUB_REF_NAME'"
           fi

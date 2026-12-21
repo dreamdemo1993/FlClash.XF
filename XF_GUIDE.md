@@ -50,8 +50,10 @@
 
 展示版本：`xf.<上游版本>.<XF 编译序号>`，例如 `xf.0.9.7.2`。
 只接受 `xf.*` 新标签；旧 `v*` 标签只保留给历史版本解析和更新排序。
-Android 内部 `versionCode = 2090000000 + GITHUB_RUN_NUMBER`，始终高于历史
-日期版本号；每次标签发布必须产生更大的 run number，且不能超过 2100000000。
+Android 构建基础 `versionCode = 2090000000 + GITHUB_RUN_NUMBER`，始终高于历史
+日期版本号；Flutter `--split-per-abi` 会给 arm64-v8a APK 再加固定的 `2000` 偏移，
+因此 APK 实际 `versionCode = 2090000000 + GITHUB_RUN_NUMBER + 2000`。
+每次标签发布必须产生更大的 run number，实际值不能超过 2100000000。
 
 正式发布必须配置全部签名 Secrets：`KEYSTORE`、`KEY_ALIAS`、`STORE_PASSWORD`、
 `KEY_PASSWORD`。缺少任意一个会失败，不会退回 Debug 签名。Debug 开发构建使用
