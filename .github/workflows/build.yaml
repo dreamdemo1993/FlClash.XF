@@ -15,7 +15,7 @@ permissions:
   contents: read
 
 env:
-  FLUTTER_VERSION: '3.50.2'
+  FLUTTER_VERSION: '3.50.3'
   GO_VERSION: '1.27.3'
   NDK_VERSION: r28c
   # Pinned by hash, so a new bundle from https://curl.se/docs/caextract.html is a reviewed bump.
