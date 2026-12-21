@@ -100,7 +100,13 @@ hooks:
   });
 
   test('packages only a tag the release workflow publishes', () {
-    for (final tag in ['v0.9.6', 'v0.9.6-pre.1', 'v0.9.6-pre.1+2']) {
+    for (final tag in [
+      'v0.9.6',
+      'v0.9.6-pre.1',
+      'v0.9.6-pre.1+2',
+      'xf.0.9.7.1',
+      'xf.0.9.8.12',
+    ]) {
       expect(checkReleaseTag(tag), tag);
     }
     for (final tag in [
@@ -109,6 +115,10 @@ hooks:
       '0.9.6',
       'v0.9.6+1',
       'v0.9.6-beta',
+      'xf.0.9.7',
+      'xf.0.9.7.0',
+      'xf.0.9.7.x',
+      'xf0.9.7.1',
     ]) {
       expect(() => checkReleaseTag(tag), throwsA(isA<PackageError>()));
     }

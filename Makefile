@@ -8,7 +8,7 @@ SHELL := /bin/bash
 ##> FORM=apk       package: package format (apk only)
 ##> DRY=1          package: print artifact names and steps, build nothing
 ##> APP_ENV=name   package: dev, pre (default) or stable
-##> TAG=vX.Y.Z     package: release tag to name the build after
+##> TAG=xf.X.Y.Z.N package: release tag to name the build after
 ##> DEVICE=id      run: flutter device to run on
 ##> KIND=name      release-plan: pre (default) or stable
 

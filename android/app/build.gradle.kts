@@ -13,6 +13,10 @@ val localProperties = Properties().apply {
     }
 }
 
+// The release workflow writes the xf tag here; local builds show the version name
+// the pubspec carries with the fork's prefix.
+val xfVersionName = localProperties.getProperty("xfVersionName")?.takeIf { it.isNotBlank() }
+
 val releaseStoreFile = file("keystore.jks")
 val releaseStorePassword = localProperties.getProperty("storePassword")
 val releaseKeyAlias = localProperties.getProperty("keyAlias")
@@ -40,7 +44,7 @@ android {
         minSdk = flutter.minSdkVersion
         targetSdk = libs.versions.targetSdk.get().toInt()
         versionCode = flutter.versionCode
-        versionName = flutter.versionName
+        versionName = xfVersionName ?: "xf.${flutter.versionName}"
     }
 
     signingConfigs {

@@ -127,4 +127,22 @@ void main() {
       'FlClash-0.9.4-pre.2-SHA256SUMS',
     );
   });
+
+  test('names an xf tag and its files after the tag', () {
+    expect(releaseVersionOfTag('xf.0.9.7.1'), 'xf.0.9.7.1');
+    expect(namesReleaseFiles('xf.0.9.7.1'), isTrue);
+    expect(
+      releaseAssetName(
+        version: 'xf.0.9.7.1',
+        os: ReleaseOs.android,
+        arch: ReleaseArch.arm64,
+        extension: 'apk',
+      ),
+      'FlClash-xf.0.9.7.1-android-arm64.apk',
+    );
+    expect(
+      releaseChecksumsName('xf.0.9.7.1'),
+      'FlClash-xf.0.9.7.1-SHA256SUMS',
+    );
+  });
 }

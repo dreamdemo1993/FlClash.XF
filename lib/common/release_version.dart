@@ -9,6 +9,7 @@ final class ReleaseVersion implements Comparable<ReleaseVersion> {
     this.patch, {
     this.prerelease = const [],
     this.build = 0,
+    this.isXf = false,
   });
 
   final int major;
@@ -17,12 +18,30 @@ final class ReleaseVersion implements Comparable<ReleaseVersion> {
   final List<String> prerelease;
   final int build;
 
+  /// A tag of this fork: `xf.<upstream version>.<build>`, where [build] is
+  /// the fork's own build counter rather than a rebuild of a prerelease.
+  final bool isXf;
+
   static final _pattern = RegExp(
     r'^v?(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?(?:\+(\d+))?$',
   );
 
+  static final _xfPattern = RegExp(
+    r'^xf\.(\d+)\.(\d+)\.(\d+)(?:\.(\d+))?$',
+  );
+
   static ReleaseVersion? tryParse(String tag) {
-    final match = _pattern.firstMatch(tag.trim());
+    final trimmed = tag.trim();
+    if (_xfPattern.firstMatch(trimmed) case final match?) {
+      return ReleaseVersion(
+        int.parse(match[1]!),
+        int.parse(match[2]!),
+        int.parse(match[3]!),
+        build: match[4] == null ? 0 : int.parse(match[4]!),
+        isXf: true,
+      );
+    }
+    final match = _pattern.firstMatch(trimmed);
     if (match == null) return null;
     return ReleaseVersion(
       int.parse(match[1]!),
@@ -37,14 +56,19 @@ final class ReleaseVersion implements Comparable<ReleaseVersion> {
 
   /// The `-rs.N` tags of the Concord preview stay on GitHub, and semver ranks
   /// them above `-pre.N`, so only the forms the release workflow tags count.
-  bool get isPublished => switch (prerelease) {
-    [] => build == 0,
-    ['pre', final number] => _numeric.hasMatch(number),
-    _ => false,
-  };
+  /// An xf tag is published once it names a build.
+  bool get isPublished => isXf
+      ? build > 0
+      : switch (prerelease) {
+          [] => build == 0,
+          ['pre', final number] => _numeric.hasMatch(number),
+          _ => false,
+        };
 
   @override
   int compareTo(ReleaseVersion other) {
+    // The fork's xf tags supersede the upstream-style tags it published before.
+    if (isXf != other.isXf) return isXf ? 1 : -1;
     final core = comparePrecedence(other);
     return core != 0 ? core : build.compareTo(other.build);
   }
@@ -73,6 +97,10 @@ final class ReleaseVersion implements Comparable<ReleaseVersion> {
 
   @override
   String toString() {
+    if (isXf) {
+      final suffix = build == 0 ? '' : '.$build';
+      return 'xf.$major.$minor.$patch$suffix';
+    }
     final pre = prerelease.isEmpty ? '' : '-${prerelease.join('.')}';
     final rebuild = build == 0 ? '' : '+$build';
     return 'v$major.$minor.$patch$pre$rebuild';

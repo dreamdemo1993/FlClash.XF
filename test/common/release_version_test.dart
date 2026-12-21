@@ -82,6 +82,44 @@ void main() {
         expect(_v(tag).toString(), tag);
       }
     });
+
+    test('reads the fork xf tags with their own build counter', () {
+      final build = _v('xf.0.9.7.1');
+      expect(build.isXf, isTrue);
+      expect(build.isPublished, isTrue);
+      expect(build.isPrerelease, isFalse);
+      expect(build.toString(), 'xf.0.9.7.1');
+      expect(ReleaseVersion.tryParse('xf.0.9.7'), isNotNull);
+      expect(_v('xf.0.9.7').isPublished, isFalse);
+      expect(_v('xf.0.9.7.0').isPublished, isFalse);
+      for (final tag in [
+        'xf.0.9',
+        'xf.0.9.7.',
+        'xf.0.9.7.1.2',
+        'xf.0.9.7.x',
+        'vxf.0.9.7.1',
+      ]) {
+        expect(ReleaseVersion.tryParse(tag), isNull, reason: tag);
+      }
+    });
+
+    test('orders xf tags by upstream version and then by build', () {
+      final ordered = [
+        'xf.0.9.7.1',
+        'xf.0.9.7.2',
+        'xf.0.9.7.10',
+        'xf.0.9.8.1',
+        'xf.0.10.0.1',
+      ];
+      final shuffled = [...ordered.reversed];
+      expect((shuffled..sort((a, b) => _v(a).compareTo(_v(b)))), ordered);
+    });
+
+    test('ranks any xf tag above the upstream-style tags it replaced', () {
+      expect(_v('xf.0.9.7.1'), greaterThan(_v('v0.9.9')));
+      expect(_v('xf.0.9.7.1'), greaterThan(_v('v0.10.0-pre.1')));
+      expect(_v('v0.9.9'), lessThan(_v('xf.0.9.7.1')));
+    });
   });
 
   group('releaseTagsNewestFirst', () {
@@ -148,6 +186,18 @@ void main() {
 
     test('names an untagged build by its version name', () {
       expect(installedVersionLabel('1.2.0', builtTag: ''), 'v1.2.0');
+    });
+
+    test('names an xf build by its tag or version name without a v', () {
+      expect(
+        installedVersionLabel('0.9.7', builtTag: 'xf.0.9.7.1'),
+        'xf.0.9.7.1',
+      );
+      expect(installedVersionLabel('xf.0.9.7', builtTag: ''), 'xf.0.9.7');
+      expect(
+        installedVersionName('0.9.7', builtTag: 'xf.0.9.7.1'),
+        'xf.0.9.7.1',
+      );
     });
   });
 

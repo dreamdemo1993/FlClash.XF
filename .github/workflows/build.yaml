@@ -4,12 +4,12 @@ run-name: ${{ github.ref_type == 'tag' && format('release {0}', github.ref_name)
 on:
   push:
     tags:
-      - 'v*'
+      - 'xf.*'
   workflow_dispatch:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/v') }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/xf.') }}
 
 permissions:
   contents: read
@@ -42,8 +42,8 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           if [[ "$GITHUB_REF_TYPE" == 'tag' ]]; then
-            if [[ ! "$TAG" =~ ^v([0-9]+\.[0-9]+\.[0-9]+)(-pre\.[0-9]+(\+[0-9]+)?)?$ ]]; then
-              echo "::error::$TAG is neither vX.Y.Z nor vX.Y.Z-pre.N[+M]"
+            if [[ ! "$TAG" =~ ^xf\.([0-9]+\.[0-9]+\.[0-9]+)\.([1-9][0-9]*)$ ]]; then
+              echo "::error::$TAG is not xf.<upstream version>.<build>, such as xf.0.9.7.1"
               exit 1
             fi
             name="${BASH_REMATCH[1]}"
@@ -76,6 +76,11 @@ jobs:
         run: |
           sed -i "s/^version: .*/version: $VERSION/" pubspec.yaml
           grep '^version:' pubspec.yaml
+
+      # Android shows this as the version name; the tag names it for a release.
+      - name: Apply the xf version name
+        if: github.ref_type == 'tag'
+        run: printf 'xfVersionName=%s\n' "$GITHUB_REF_NAME" >> android/local.properties
 
       # Without the secrets the release build falls back to the debug key; it
       # still installs as com.follow.clash.xf, so the first signed release has
@@ -176,7 +181,7 @@ jobs:
 
   release:
     name: Release
-    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/xf.')
     needs: [version, android-arm64]
     permissions:
       contents: write
@@ -197,5 +202,5 @@ jobs:
           name: FlClash.XF ${{ github.ref_name }}
           files: ./dist/*.apk
           generate_release_notes: true
-          prerelease: ${{ contains(github.ref_name, '-') }}
-          make_latest: ${{ !contains(github.ref_name, '-') }}
+          prerelease: false
+          make_latest: true
