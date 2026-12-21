@@ -58,6 +58,7 @@ Android 构建基础 `versionCode = 2090000000 + GITHUB_RUN_NUMBER`，始终高�
 正式发布必须配置全部签名 Secrets：`KEYSTORE`、`KEY_ALIAS`、`STORE_PASSWORD`、
 `KEY_PASSWORD`。缺少任意一个会失败，不会退回 Debug 签名。Debug 开发构建使用
 `com.follow.clash.xf.dev`；正式 `.xf` 构建必须使用固定 keystore。
+发布工作流固定核对正式证书 SHA-256：`4f1e2ed2ea0302dcb4da06a9dc7db039e296499429b8b15436e847dc8e5f38d5`。
 
 发布流程：版本检查 → 签名检查 → arm64 构建 → ABI/校验和/包名/签名检查 →
 同时上传 APK 与 `*-SHA256SUMS` 到 GitHub Release。应用内更新需要两者，不能只传 APK。
