@@ -7,8 +7,9 @@ import 'package:yaml/yaml.dart';
 String _read(String path) => File(path).readAsStringSync();
 
 void main() {
-  test('the app keeps its name', () {
+  test('the app keeps its compatibility identifier and fork display name', () {
     expect(appName, 'FlClash');
+    expect(appDisplayName, 'FlClash.XF');
   });
 
   test('the Android core keeps its bundle id', () {
@@ -16,10 +17,10 @@ void main() {
     expect(config['core_bundle_id'], '$packageName.core');
   });
 
-  test('Android installs and labels the launcher as the app', () {
+  test('Android installs and labels the launcher as FlClash.XF', () {
     expect(
       _read('android/common/src/main/res/values/strings.xml'),
-      contains('<string name="app_name">$appName</string>'),
+      contains('<string name="app_name">$appDisplayName</string>'),
     );
     expect(
       _read('android/app/build.gradle.kts'),

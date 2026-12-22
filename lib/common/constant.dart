@@ -11,9 +11,13 @@ import 'package:flutter/widgets.dart';
 import 'layout.dart';
 import 'system.dart';
 
-/// Subscription servers match it in the User-Agent and the Helper accepts a
-/// Core socket only under a directory of this name.
+/// Protocol and storage identifier kept for compatibility with upstream,
+/// existing WebDAV backups, TUN devices and the Helper socket contract.
 const appName = 'FlClash';
+
+/// User-facing product name of this fork. It is deliberately separate from
+/// [appName], which remains an internal compatibility identifier.
+const appDisplayName = 'FlClash.XF';
 
 /// The status card's glow while su is granted stays off until the card shows
 /// something that needs root again.

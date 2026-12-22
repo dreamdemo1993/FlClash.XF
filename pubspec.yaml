@@ -1,5 +1,5 @@
 name: fl_clash
-description: A multi-platform proxy client based on the Concord core, simple and easy to use, open-source and ad-free.
+description: FlClash.XF is an independent Android fork of FlClash focused on a personalizable home screen and arm64-v8a releases.
 publish_to: 'none'
 version: 0.9.7+2026122100
 environment:

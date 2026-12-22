@@ -1,135 +1,99 @@
 <div align="center">
 
-<img src="assets/images/icon.png" alt="FlClash" width="88">
+<img src="assets/images/icon.png" alt="FlClash.XF" width="88">
 
-# FlClash
+# FlClash.XF
 
-基于 Concord 内核的多平台代理客户端，简单易用，开源无广告。
+基于 FlClash 与 Concord 内核的 Android 独立 fork，专注个性化首页与更简洁的 arm64-v8a 发布。
 
 [English](README.md) · **简体中文**
 
-[![Release](https://img.shields.io/github/v/release/concord-net/FlClash?style=flat-square&label=release)](https://github.com/concord-net/FlClash/releases/latest)
-[![Downloads](https://img.shields.io/github/downloads/concord-net/FlClash/total?style=flat-square&logo=github)](https://github.com/concord-net/FlClash/releases)
-[![License](https://img.shields.io/github/license/concord-net/FlClash?style=flat-square)](LICENSE)
-[![Telegram](https://img.shields.io/badge/Telegram-channel-26A5E4?style=flat-square&logo=telegram&logoColor=white)](https://t.me/FlClash)
+[![Release](https://img.shields.io/github/v/release/dreamdemo1993/FlClash.XF?style=flat-square&label=release)](https://github.com/dreamdemo1993/FlClash.XF/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/dreamdemo1993/FlClash.XF/total?style=flat-square&logo=github)](https://github.com/dreamdemo1993/FlClash.XF/releases)
+[![Build](https://img.shields.io/github/actions/workflow/status/dreamdemo1993/FlClash.XF/build.yaml?style=flat-square&label=build)](https://github.com/dreamdemo1993/FlClash.XF/actions/workflows/build.yaml)
+[![License](https://img.shields.io/github/license/dreamdemo1993/FlClash.XF?style=flat-square)](LICENSE)
 
-[官网](https://concord-net.github.io/FlClash/zh) · [下载](#下载) · [更新日志](CHANGELOG.md) · [从源码构建](#从源码构建)
+[下载](#下载) · [XF 的不同](#flclashxf-的不同) · [从源码构建](#从源码构建) · [致谢与上游](#致谢与上游)
 
 </div>
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="snapshots/preview-dark.png">
-    <img alt="FlClash 在 MacBook 与手机上的仪表盘" src="snapshots/preview.png" width="92%">
-  </picture>
-</p>
+> **FlClash.XF 是独立的 fork 项目。** 它不由上游 FlClash 官方维护，与上游没有隶属关系，也不代表上游官方。FlClash 官方有自己的应用、Release 和支持渠道。
 
-## 功能
+FlClash.XF 当前跟随上游 **FlClash v0.9.7** 代码基线，版本格式为 `xf.<上游版本>.<fork 构建序号>`。
 
-- **一个应用覆盖 Android、Windows、macOS 和 Linux**，桌面端同时提供 x64 与 ARM64 版本。
-- **Concord 内核**：规则分流、代理组、延迟测试、系统代理与 TUN 模式。
-- **配置管理**：通过订阅链接或文件导入配置，内置编辑器，支持覆写脚本以及自定义规则、代理和代理组。
-- **实时查看**连接、请求、DNS 查询和日志。
-- **Material You 设计，融合 Apple 式交互**：支持动态取色、浅色与深色主题，连续曲率圆角，弹出面板可在几档高度间吸附，布局随屏幕从手机到桌面自适应；界面组件来自 [prism_ui](https://github.com/chen08209/prism_ui)。
-- **备份与恢复**：通过 WebDAV 或本地文件。
-- **平台细节**：Android 上有快捷设置磁贴、分应用代理和 Android TV 支持；桌面端有托盘菜单和全局快捷键。
-- **开源无广告**，以 GPL-3.0 协议发布。
+## FlClash.XF 的不同
+
+- **可个性化的首页。** 首页是默认页面，可选择并裁剪展示图、添加一句文案与作者，或保留内置插画。首页卡片复用仪表盘的启动按钮。
+- **专注 Android。** 只发布 Android `arm64-v8a`；不提供 Windows、macOS、Linux、iOS 或其他 Android ABI 的构建。
+- **独立的应用身份。** 桌面与系统显示名为 **FlClash.XF**，正式包名为 `com.follow.clash.xf`；Debug 开发包使用 `com.follow.clash.xf.dev` 和独立的 Debug 标签。
+- **独立的 XF 发布。** 版本采用 `xf.<上游>.<构建号>`，更新检查指向本仓库，每次发布同时提供 APK 与 `SHA256SUMS`；应用安装更新前会校验文件摘要。
+- **首页数据可备份。** 文案、作者与自定义封面保存在应用私有目录中。完整备份会包含首页设置和当前封面，旧版首页设置首次启动时自动迁移。
+- **精简的 Android 打包。** 发布工作流只保留 `version → android-arm64 → release`，正式包使用固定的发布签名，发布前会核对签名证书指纹。
 
 ## 下载
 
-从 [GitHub Releases](https://github.com/concord-net/FlClash/releases/latest) 获取最新版本，或打开
-[官网](https://concord-net.github.io/FlClash/zh#download)，它会自动为你的设备选好安装包。
+从 [GitHub Releases](https://github.com/dreamdemo1993/FlClash.XF/releases/latest) 获取最新 APK。
 
-| 平台 | 安装包 | 说明 |
-| --- | --- | --- |
-| Android | `arm64`（arm64-v8a）、`armv7`（armeabi-v7a）、`amd64`（x86_64）三种 APK | 绝大多数手机选 `arm64`。也可以通过下方的 F-Droid 仓库安装。 |
-| Windows 10 及以上 | 安装版（`.exe`）或便携版（`.zip`），分 x64 与 ARM64 | 骁龙等 ARM 架构笔记本选 ARM64。 |
-| macOS 12 及以上 | Apple Silicon 与 Intel 两种 DMG | 也可以通过 Homebrew 安装。 |
-| Linux | `.deb`、`.rpm` 和 AppImage，分 x64 与 ARM64 | 托盘依赖见下方说明。 |
+| 文件 | 用途 |
+| --- | --- |
+| `FlClash-xf.<version>-android-arm64.apk` | Android 64 位 ARM 设备（`arm64-v8a`）的安装包 |
+| `FlClash-xf.<version>-SHA256SUMS` | APK 的 SHA-256 校验文件，也供应用内自动更新使用 |
 
-<p>
-  <a href="https://chen08209.github.io/FlClash-fdroid-repo/repo?fingerprint=789D6D32668712EF7672F9E58DEEB15FBD6DCEEC5AE7A4371EA72F2AAE8A12FD"><img alt="Get it on F-Droid" src="snapshots/get-it-on-fdroid.svg" height="56"></a>
-  <a href="https://github.com/concord-net/FlClash/releases/latest"><img alt="Get it on GitHub" src="snapshots/get-it-on-github.svg" height="56"></a>
-</p>
+- **系统要求：** Android `arm64-v8a`；不提供 `armv7`、`x86` 或 `x86_64` 安装包。
+- **包名：** `com.follow.clash.xf`，不能覆盖安装官方 FlClash。
+- **更新：** 新版本必须使用同一发布密钥签名。`xf.0.9.7.5` 之前的构建使用临时测试签名；如果 Android 提示签名冲突，请先备份数据再卸载重装。
+- **校验：** 下载后可用 PowerShell 比较 APK 的 SHA-256 与校验文件第一列：
 
-**Homebrew**
-
-```bash
-brew tap chen08209/tap
-brew install --cask flclash
-```
-
-**macOS 首次打开**
-
-应用未经 Apple 公证，macOS 第一次会拒绝打开。拖进“应用程序”后运行
-`xattr -dr com.apple.quarantine /Applications/FlClash*.app`，或在“系统设置 > 隐私与安全性”里点“仍要打开”。之后的更新在应用内直接安装。
-
-**Linux 托盘图标**
-
-托盘图标是 StatusNotifierItem。KDE Plasma、XFCE 和多数面板直接显示；GNOME 需要安装 AppIndicator and KStatusNotifierItem Support 扩展。
-
-**无人值守的桌面环境**
-
-FlClash 要在免责声明被接受后才会启动核心。在容器等无人点击的环境里，可在应用的环境变量中设置
-`FLCLASH_ACCEPT_DISCLAIMER=1`，首次启动时即视为接受。
-
-## 使用
-
-**通过链接导入配置。** 打开下面格式的链接，即可把订阅导入 FlClash。`clashmeta://` 和 `flclash://` 开头的链接同样可用。
-
-```text
-clash://install-config?url=<经过 URL 编码的订阅链接>
-```
-
-**Android 自动化。** Tasker、MacroDroid 等应用可以用下面的 Action 启动 Activity，从而启动、停止或切换代理：
-
-```text
-com.follow.clash.xf.action.START
-com.follow.clash.xf.action.STOP
-com.follow.clash.xf.action.TOGGLE
-```
-
-在电脑上也可以通过 adb 触发：
-
-```bash
-adb shell am start -a com.follow.clash.xf.action.TOGGLE
+```powershell
+Get-FileHash .\FlClash-xf.0.9.7.5-android-arm64.apk -Algorithm SHA256
+Get-Content .\FlClash-xf.0.9.7.5-SHA256SUMS
 ```
 
 ## 从源码构建
 
-需要 [Flutter](https://docs.flutter.dev/get-started/install) 3.50（正式版构建使用 3.50.3）、[Go](https://go.dev/dl/) 1.27，
-以及通过 rustup 安装的 [Rust](https://rustup.rs/)。桌面端需要在对应系统上构建，Android 在任意系统上都能构建。
+需要 [Flutter](https://docs.flutter.dev/get-started/install) 3.50.3、[Go](https://go.dev/dl/) 1.27.3，通过 rustup 安装的 [Rust](https://rustup.rs/)，以及带 NDK r28c 的 Android SDK。锁定版本见 [`.github/workflows/build.yaml`](.github/workflows/build.yaml)。
 
 ```bash
-git clone --recursive https://github.com/concord-net/FlClash.git
-cd FlClash
+git clone --recursive https://github.com/dreamdemo1993/FlClash.XF.git
+cd FlClash.XF
 flutter pub get
-dart run tool/package.dart android   # 或 windows、macos、linux
+
+# Debug 开发构建，包名带 .dev
+flutter run
+
+# 正式构建，需要固定的发布签名配置
+dart tool/package.dart android --arch arm64 --env stable -v
 ```
 
-安装包输出到 `dist/`。Go 内核和 Rust 库会在 Flutter 构建过程中一并编译。
+构建产物位于 `dist/`。正式 `.xf` 包必须配置签名 keystore 和签名属性，缺少时构建直接失败，不会回退到 Debug 签名。签名、版本号、首页数据和合并上游的维护规则见 [XF_GUIDE.md](XF_GUIDE.md)。
 
-| 平台 | 额外依赖 |
-| --- | --- |
-| Android | 带 NDK 的 Android SDK。加上 `--arch arm64` 可以只构建单个 ABI。 |
-| Windows | 编译内核用的 GCC（MinGW-w64），以及打包安装程序用的 [Inno Setup](https://jrsoftware.org/isinfo.php) 6。 |
-| macOS | Xcode 与 Node.js。脚本会通过 npm 安装 `appdmg`。 |
-| Linux | Debian 或 Ubuntu。脚本会用 apt 安装构建所需的软件包，并下载 `appimagetool`。 |
+推送 `xf.*` 标签会触发发布；手动 `workflow_dispatch` 只构建带正式签名的 Android 产物，不创建 GitHub Release：
 
-其余选项可以运行 `dart run tool/package.dart --help` 查看，例如用 `--targets` 只构建部分安装包格式，用 `--dry-run` 列出这次会生成的文件。
+```text
+Version → Android arm64-v8a（编译、ABI/校验和/包名/签名检查）→ Release（APK + SHA256SUMS）
+```
 
-## 支持
+## 问题与支持
 
-给仓库点一个 Star 是支持项目最简单的方式。问题讨论和更新通知请关注 [Telegram 频道](https://t.me/FlClash)，
-Bug 与功能建议请提交到 [GitHub Issues](https://github.com/concord-net/FlClash/issues)。
+- 本 fork 的问题与功能建议：[FlClash.XF Issues](https://github.com/dreamdemo1993/FlClash.XF/issues)。
+- 上游 FlClash：[仓库](https://github.com/concord-net/FlClash)、[Releases](https://github.com/concord-net/FlClash/releases)。
+- 上游 Telegram 频道：[t.me/FlClash](https://t.me/FlClash)。该频道属于上游社区，不是本 fork 的官方支持渠道。
 
-<a href="https://star-history.com/#concord-net/FlClash&Date">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=concord-net/FlClash&type=Date&theme=dark">
-    <img alt="Star history" src="https://api.star-history.com/svg?repos=concord-net/FlClash&type=Date" width="640">
-  </picture>
-</a>
+反馈问题时请附上 XF 版本、Android 版本、设备型号和相关日志。请勿在 Issue 中发布代理账号密码、订阅链接或签名密钥。
+
+## 致谢与上游
+
+FlClash.XF 建立在 FlClash 及其背后的人与项目之上：
+
+- **[FlClash](https://github.com/concord-net/FlClash)**：原版多平台代理客户端，也是本 fork 的源码来源。感谢上游作者和所有 [FlClash 贡献者](https://github.com/concord-net/FlClash/graphs/contributors)。上游关于页将原版应用图标设计归功于 **June2** 和 **Arue**。
+- **[Concord](https://github.com/concord-net/concord)**：提供规则路由、代理组、TUN 以及 Rust/Go 原生组件的内核。FlClash.XF 固定使用上游基线对应的 Concord 提交。
+- **[prism_ui](https://github.com/chen08209/prism_ui)**：FlClash 与本 fork 使用的界面组件库和视觉基础。
+- 上游 README 和关于页还列有上游打包维护者与其他贡献者，他们的工作同样包含在这个 fork 中。
+
+`FlClash.XF` 名称、首页功能、图标、仅 Android 的打包、XF 发布流程及相关 fork 修改由本仓库单独维护。`flclash://` scheme、`FlClash` User-Agent 标识、WebDAV 备份目录以及 Helper/Core 文件名等协议与兼容标识有意保持与上游一致。
 
 ## 许可证
 
-FlClash 以 [GPL-3.0 协议](LICENSE)发布。
+FlClash.XF 与 FlClash 一样按 [GNU General Public License v3.0（GPL-3.0）](LICENSE) 发布。原始代码的版权归上游作者和贡献者所有，fork 修改保持相同许可证；完整条款见 [LICENSE](LICENSE)。
+
+*本 README 和应用内关于页由 FlClash.XF 维护。上游文档、下载与公告请使用上方致谢与上游中的链接。*

@@ -53,17 +53,23 @@ class AboutView extends ConsumerWidget {
     );
   }
 
-  Widget _buildMoreSection(
+  Widget _buildAcknowledgementsSection(
     BuildContext context,
     Widget Function(Glyph) buildLeading,
   ) {
     final appLocalizations = context.appLocalizations;
     return generateSection(
-      title: appLocalizations.more,
+      title: appLocalizations.acknowledgements,
       items: [
         _buildLinkItem(
+          leading: buildLeading(AppGlyphs.home),
+          title: appLocalizations.upstreamProject,
+          url: 'https://github.com/concord-net/FlClash',
+          label: 'github.com/concord-net/FlClash',
+        ),
+        _buildLinkItem(
           leading: buildLeading(AppGlyphs.code),
-          title: appLocalizations.project,
+          title: appLocalizations.forkProject,
           url: 'https://github.com/$repository',
           label: 'github.com/$repository',
         ),
@@ -80,8 +86,14 @@ class AboutView extends ConsumerWidget {
           label: 'github.com/chen08209/prism_ui',
         ),
         _buildLinkItem(
+          leading: buildLeading(AppGlyphs.account),
+          title: appLocalizations.upstreamContributors,
+          url: 'https://github.com/concord-net/FlClash/graphs/contributors',
+          label: 'github.com/concord-net/FlClash/graphs/contributors',
+        ),
+        _buildLinkItem(
           leading: buildLeading(AppGlyphs.send),
-          title: 'Telegram',
+          title: appLocalizations.upstreamTelegram,
           url: 'https://t.me/FlClash',
           label: 't.me/FlClash',
         ),
@@ -167,7 +179,7 @@ class AboutView extends ConsumerWidget {
               ),
             ],
           ),
-          _buildMoreSection(context, buildLeading),
+          _buildAcknowledgementsSection(context, buildLeading),
           generateSection(
             title: appLocalizations.otherContributors,
             items: [
@@ -192,6 +204,17 @@ class AboutView extends ConsumerWidget {
                   subtitle: Text(appLocalizations.appIconDesign),
                 ),
             ],
+          ),
+          const SizedBox(height: 16),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24),
+            child: Text(
+              appLocalizations.forkDisclaimer,
+              textAlign: TextAlign.center,
+              style: AppTextStyle.caption1
+                  .of(context)
+                  .copyWith(color: context.colorScheme.onSurfaceVariant),
+            ),
           ),
         ],
       ),
@@ -238,7 +261,7 @@ class _AboutHero extends StatelessWidget {
           ),
           const SizedBox(height: 20),
           Text(
-            appName,
+            appDisplayName,
             style: AppTextStyle.title2.of(context, emphasized: true),
           ),
           const SizedBox(height: 10),

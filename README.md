@@ -1,145 +1,99 @@
 <div align="center">
 
-<img src="assets/images/icon.png" alt="FlClash" width="88">
+<img src="assets/images/icon.png" alt="FlClash.XF" width="88">
 
-# FlClash
+# FlClash.XF
 
-A multi-platform proxy client based on the Concord core. Simple to use, open source and ad-free.
+An independent Android fork of FlClash, built on the Concord core and focused on a personalizable home screen and a simpler arm64-v8a release.
 
 **English** · [简体中文](README_zh_CN.md)
 
-[![Release](https://img.shields.io/github/v/release/concord-net/FlClash?style=flat-square&label=release)](https://github.com/concord-net/FlClash/releases/latest)
-[![Downloads](https://img.shields.io/github/downloads/concord-net/FlClash/total?style=flat-square&logo=github)](https://github.com/concord-net/FlClash/releases)
-[![License](https://img.shields.io/github/license/concord-net/FlClash?style=flat-square)](LICENSE)
-[![Telegram](https://img.shields.io/badge/Telegram-channel-26A5E4?style=flat-square&logo=telegram&logoColor=white)](https://t.me/FlClash)
+[![Release](https://img.shields.io/github/v/release/dreamdemo1993/FlClash.XF?style=flat-square&label=release)](https://github.com/dreamdemo1993/FlClash.XF/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/dreamdemo1993/FlClash.XF/total?style=flat-square&logo=github)](https://github.com/dreamdemo1993/FlClash.XF/releases)
+[![Build](https://img.shields.io/github/actions/workflow/status/dreamdemo1993/FlClash.XF/build.yaml?style=flat-square&label=build)](https://github.com/dreamdemo1993/FlClash.XF/actions/workflows/build.yaml)
+[![License](https://img.shields.io/github/license/dreamdemo1993/FlClash.XF?style=flat-square)](LICENSE)
 
-[Website](https://concord-net.github.io/FlClash) · [Download](#download) · [Changelog](CHANGELOG.md) · [Build from source](#build-from-source)
+[Download](#download) · [What is different](#what-is-different-in-flclashxf) · [Build from source](#build-from-source) · [Credits and upstream](#credits-and-upstream)
 
 </div>
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="snapshots/preview-dark.png">
-    <img alt="FlClash dashboard on a MacBook and a phone" src="snapshots/preview.png" width="92%">
-  </picture>
-</p>
+> **FlClash.XF is an independent fork.** It is not affiliated with, maintained by, or endorsed by the upstream FlClash project. Upstream FlClash has its own applications, releases and support channels.
 
-## Features
+FlClash.XF currently tracks the upstream **FlClash v0.9.7** codebase and uses the version format `xf.<upstream version>.<fork build>`.
 
-- **One app for Android, Windows, macOS and Linux**, with x64 and ARM64 builds on the desktop.
-- **Concord core** with rule routing, proxy groups, latency tests, system proxy and TUN mode.
-- **Profiles** from a subscription link or a file, with a built-in editor, override scripts, and custom rules,
-  proxies and proxy groups.
-- **Live views** of connections, requests, DNS queries and logs.
-- **Material You design with Apple-style interaction**: dynamic color, light and dark themes, continuous corners,
-  sheets that snap between heights, and layouts that adapt from phones to desktops, built on the
-  [prism_ui](https://github.com/chen08209/prism_ui) component library.
-- **Backup and restore** through WebDAV or a local file.
-- **Platform touches**: a Quick Settings tile, per-app proxy and Android TV support on Android; a tray menu and
-  global hotkeys on the desktop.
-- **Open source and ad-free**, licensed under GPL-3.0.
+## What is different in FlClash.XF?
+
+- **A personalizable home tab.** The home tab is the default page. You can choose and crop a cover image, add a short quote and author, or keep the bundled illustration. The dashboard's start button is reused on the home card.
+- **Android first.** Releases are built only for Android `arm64-v8a`. The project does not publish Windows, macOS, Linux, iOS or other Android ABI builds.
+- **A separate identity.** The launcher name is **FlClash.XF**, the release package ID is `com.follow.clash.xf`, and the debug build uses `com.follow.clash.xf.dev` with a separate debug label.
+- **Independent XF releases.** Versions use `xf.<upstream>.<build>`, update checks point to this fork, and every release ships an APK together with its `SHA256SUMS` file. The app verifies the checksum before installing an update.
+- **Home data is portable.** Quotes, author and custom covers are stored in the app's private data directory. A full backup includes the home setting and its current cover, and older home settings are migrated on first launch.
+- **Android-only packaging.** The build workflow is reduced to the `version → android-arm64 → release` pipeline. Releases are signed with a fixed release key and the workflow verifies the certificate fingerprint before publishing.
 
 ## Download
 
-Get the latest build from [GitHub Releases](https://github.com/concord-net/FlClash/releases/latest), or open the
-[website](https://concord-net.github.io/FlClash#download), which picks the right file for your device.
+Get the latest APK from [GitHub Releases](https://github.com/dreamdemo1993/FlClash.XF/releases/latest).
 
-| Platform | Packages | Notes |
-| --- | --- | --- |
-| Android | APK for `arm64` (arm64-v8a), `armv7` (armeabi-v7a) and `amd64` (x86_64) | Most phones use `arm64`. Also on the F-Droid repository below. |
-| Windows 10 and later | Installer (`.exe`) or portable `.zip`, for x64 and ARM64 | Pick ARM64 on Snapdragon and other ARM laptops. |
-| macOS 12 and later | DMG for Apple Silicon and Intel | Also on Homebrew. |
-| Linux | `.deb`, `.rpm` and AppImage, for x64 and ARM64 | See the tray note below. |
+| Asset | Purpose |
+| --- | --- |
+| `FlClash-xf.<version>-android-arm64.apk` | Installable Android APK for 64-bit ARM devices (`arm64-v8a`) |
+| `FlClash-xf.<version>-SHA256SUMS` | SHA-256 checksum used to verify the APK and by the in-app updater |
 
-<p>
-  <a href="https://chen08209.github.io/FlClash-fdroid-repo/repo?fingerprint=789D6D32668712EF7672F9E58DEEB15FBD6DCEEC5AE7A4371EA72F2AAE8A12FD"><img alt="Get it on F-Droid" src="snapshots/get-it-on-fdroid.svg" height="56"></a>
-  <a href="https://github.com/concord-net/FlClash/releases/latest"><img alt="Get it on GitHub" src="snapshots/get-it-on-github.svg" height="56"></a>
-</p>
+- **Requirements:** Android on `arm64-v8a`. There are no `armv7`, `x86` or `x86_64` artifacts.
+- **Package ID:** `com.follow.clash.xf`. This is not an in-place update for the official FlClash package.
+- **Updates:** Install a newer XF APK signed by the same release key. Builds from before `xf.0.9.7.5` used temporary test signatures; back up your data and reinstall if Android reports a signature conflict.
+- **Checksum:** After downloading, compare the APK's SHA-256 with the first field of the matching `SHA256SUMS` file.
 
-**Homebrew**
-
-```bash
-brew tap chen08209/tap
-brew install --cask flclash
-```
-
-**macOS first launch**
-
-The app is not notarized, so macOS refuses to open it the first time. After dragging it to Applications, run
-`xattr -dr com.apple.quarantine /Applications/FlClash*.app`, or choose Open Anyway under System Settings > Privacy &
-Security. Later updates install from inside the app.
-
-**Linux tray icon**
-
-The tray icon is a StatusNotifierItem. KDE Plasma, XFCE and most panels show it as is; GNOME needs the
-AppIndicator and KStatusNotifierItem Support extension.
-
-**Unattended desktop**
-
-FlClash starts the core only after the disclaimer is accepted. Where nobody can click it, such as a container, set
-`FLCLASH_ACCEPT_DISCLAIMER=1` in the app's environment to accept it on first launch.
-
-## Usage
-
-**Import a profile from a link.** Opening a link in this form imports the subscription into FlClash. The `clashmeta://`
-and `flclash://` schemes work the same way.
-
-```text
-clash://install-config?url=<URL-encoded subscription link>
-```
-
-**Automate on Android.** Tasker, MacroDroid and similar apps can start, stop or toggle the proxy by starting an
-activity with one of these actions:
-
-```text
-com.follow.clash.xf.action.START
-com.follow.clash.xf.action.STOP
-com.follow.clash.xf.action.TOGGLE
-```
-
-From a computer, the same works over adb:
-
-```bash
-adb shell am start -a com.follow.clash.xf.action.TOGGLE
+```powershell
+Get-FileHash .\FlClash-xf.0.9.7.5-android-arm64.apk -Algorithm SHA256
+Get-Content .\FlClash-xf.0.9.7.5-SHA256SUMS
 ```
 
 ## Build from source
 
-You need [Flutter](https://docs.flutter.dev/get-started/install) 3.50 (release builds use 3.50.3),
-[Go](https://go.dev/dl/) 1.27 and [Rust](https://rustup.rs/) installed through rustup. Each platform builds on its own
-host, except Android, which builds anywhere.
+Prerequisites: [Flutter](https://docs.flutter.dev/get-started/install) 3.50.3, [Go](https://go.dev/dl/) 1.27.3, [Rust](https://rustup.rs/) via rustup, and an Android SDK with NDK r28c. The pinned versions are in [`.github/workflows/build.yaml`](.github/workflows/build.yaml).
 
 ```bash
-git clone --recursive https://github.com/concord-net/FlClash.git
-cd FlClash
+git clone --recursive https://github.com/dreamdemo1993/FlClash.XF.git
+cd FlClash.XF
 flutter pub get
-dart run tool/package.dart android   # or windows, macos, linux
+
+# Debug development build: uses the .dev package ID
+flutter run
+
+# Release build: requires the fixed release signing configuration
+dart tool/package.dart android --arch arm64 --env stable -v
 ```
 
-Packages land in `dist/`. The Go core and the Rust libraries are compiled as part of the Flutter build.
+Release artifacts are written to `dist/`. Formal `.xf` release builds require the signing keystore and signing properties; the build fails instead of falling back to a debug key. See [XF_GUIDE.md](XF_GUIDE.md) for the signing, versioning, home data and upstream-merge rules.
 
-| Platform | Also needed |
-| --- | --- |
-| Android | Android SDK with the NDK. Add `--arch arm64` to build a single ABI. |
-| Windows | GCC (MinGW-w64) for the core and [Inno Setup](https://jrsoftware.org/isinfo.php) 6 for the installer. |
-| macOS | Xcode and Node.js. The script installs `appdmg` through npm. |
-| Linux | Debian or Ubuntu. The script installs the build packages with apt and downloads `appimagetool`. |
+The release workflow is triggered by pushing an `xf.*` tag. A manual `workflow_dispatch` builds the same signed Android artifact without creating a GitHub Release:
 
-Run `dart run tool/package.dart --help` for the remaining options, such as `--targets` to build only some package formats or `--dry-run` to list the files a run would write.
+```text
+Version → Android arm64-v8a (build, ABI/checksum/package/signature checks) → Release (APK + SHA256SUMS)
+```
 
-## Support
+## Issues and support
 
-Starring the repository is the easiest way to support the project. Questions and announcements go to the
-[Telegram channel](https://t.me/FlClash); bugs and feature requests go to
-[GitHub Issues](https://github.com/concord-net/FlClash/issues).
+- Fork-specific bugs and feature requests: [FlClash.XF Issues](https://github.com/dreamdemo1993/FlClash.XF/issues).
+- Upstream FlClash: [repository](https://github.com/concord-net/FlClash), [releases](https://github.com/concord-net/FlClash/releases).
+- Upstream Telegram channel: [t.me/FlClash](https://t.me/FlClash). This channel belongs to the upstream community and is not official support for this fork.
 
-<a href="https://star-history.com/#concord-net/FlClash&Date">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=concord-net/FlClash&type=Date&theme=dark">
-    <img alt="Star history" src="https://api.star-history.com/svg?repos=concord-net/FlClash&type=Date" width="640">
-  </picture>
-</a>
+Please include the XF version, Android version, device model and a log excerpt when reporting a problem. Never post proxy credentials, subscription URLs or signing secrets in an issue.
+
+## Credits and upstream
+
+FlClash.XF would not exist without the people and projects behind FlClash:
+
+- **[FlClash](https://github.com/concord-net/FlClash)** — the original multi-platform proxy client and the source of this fork. Thanks to the upstream authors and all [FlClash contributors](https://github.com/concord-net/FlClash/graphs/contributors). The upstream About page credits **June2** and **Arue** for the original application icon design.
+- **[Concord](https://github.com/concord-net/concord)** — the core that provides routing, proxy groups, TUN and the Rust/Go native components. FlClash.XF pins the Concord revision used by its upstream baseline.
+- **[prism_ui](https://github.com/chen08209/prism_ui)** — the UI component library and visual foundations used by FlClash and this fork.
+- The upstream README and About page also credit the upstream package maintainers and contributors whose work is part of this fork.
+
+The `FlClash.XF` name, home tab, icon, Android-only packaging, XF release workflow and related fork changes are maintained separately in this repository. Protocol identifiers such as the `flclash://` scheme, the `FlClash` User-Agent token, WebDAV backup paths and helper/Core file names are intentionally kept compatible with upstream.
 
 ## License
 
-FlClash is released under the [GPL-3.0 license](LICENSE).
+FlClash.XF is distributed under the [GNU General Public License v3.0 (GPL-3.0)](LICENSE), the same license as FlClash. Original code remains copyright its upstream authors and contributors; fork modifications retain the same license. See [LICENSE](LICENSE) for the full text.
+
+*This README and the in-app About page are maintained for FlClash.XF. For upstream documentation, downloads and announcements, use the links in [Credits and upstream](#credits-and-upstream).*

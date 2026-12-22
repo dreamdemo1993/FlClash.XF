@@ -1,6 +1,6 @@
 # FlClash.XF 自定义维护说明
 
-当前基线：上游 FlClash v0.9.7，对应 XF 版本 `xf.0.9.7.1`。
+当前基线：上游 FlClash v0.9.7；最近正式发布为 `xf.0.9.7.5`。
 
 ## 保留的自定义范围
 
@@ -19,6 +19,22 @@
 - `android/app/build.gradle.kts`、`android/common/.../Components.kt`、`AndroidManifest.xml` 的包名与图标。
 - `.github/workflows/build.yaml`、`tool/package.dart`、`tool/src/package/`。
 - `assets/images/home_default.jpg`、首页和启动图标资源。
+
+## 显示名与兼容标识
+
+用户可见名称为 `appDisplayName = 'FlClash.XF'`：关于页、窗口标题、错误页、
+关于页文案、Android `app_name`、通知渠道和 Debug 标签都使用它。
+
+`appName = 'FlClash'` 是兼容标识，不要全局替换：它仍用于 `FlClash` User-Agent、
+WebDAV 根目录、TUN 设备默认名、Helper/Core 文件名、桌面自启动 ID 和证书模块名。
+桌面入口协议标识、备份与日志文件名也保持原值，避免破坏已有数据。
+
+README 与关于页必须同时写明：
+
+- 本仓库 `dreamdemo1993/FlClash.XF` 是独立 fork，不是上游官方版本。
+- 原项目 `concord-net/FlClash`、贡献者、`concord-net/concord`、`chen08209/prism_ui`。
+- 上游 Telegram/t.me 频道仅属于上游社区，不作为本 fork 的官方支持承诺。
+- 上游图标设计贡献者 June2、Arue 标注为“原版应用图标设计”。
 
 ## 首页数据与备份
 

@@ -371,7 +371,7 @@ void main() {
     expect(find.byGlyph(AppGlyphs.autoCheckUpdate), findsOneWidget);
     expect(find.byGlyph(AppGlyphs.updateChannel), findsNothing);
     expect(find.text(l10n.updateChannel), findsNothing);
-    final titleStart = tester.getRect(find.text(l10n.project)).left;
+    final titleStart = tester.getRect(find.text(l10n.forkProject)).left;
     expect(tester.getRect(find.text(l10n.autoCheckUpdate)).left, titleStart);
     expect(container.read(appSettingProvider).autoCheckUpdate, isTrue);
     await tester.tap(
