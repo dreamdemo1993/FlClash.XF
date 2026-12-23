@@ -398,7 +398,7 @@
   "go": "Go",
   "externalLink": "External link",
   "otherContributors": "Upstream contributors",
-  "appIconDesign": "Original app icon design",
+  "appIconDesign": "App icon design",
   "autoCloseConnections": "Auto close connections",
   "onlyStatisticsProxy": "Only count proxy traffic",
   "showNotificationStopAction": "Stop button in notification",

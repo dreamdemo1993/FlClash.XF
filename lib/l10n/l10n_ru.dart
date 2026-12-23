@@ -1146,7 +1146,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get otherContributors => 'Участники исходного проекта';
 
   @override
-  String get appIconDesign => 'Оригинальный дизайн значка приложения';
+  String get appIconDesign => 'Дизайн значка приложения';
 
   @override
   String get autoCloseConnections => 'Автозакрытие соединений';

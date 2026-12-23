@@ -85,12 +85,12 @@ Please include the XF version, Android version, device model and a log excerpt w
 
 FlClash.XF would not exist without the people and projects behind FlClash:
 
-- **[FlClash](https://github.com/concord-net/FlClash)** — the original multi-platform proxy client and the source of this fork. Thanks to the upstream authors and all [FlClash contributors](https://github.com/concord-net/FlClash/graphs/contributors). The upstream About page credits **June2** and **Arue** for the original application icon design.
+- **[FlClash](https://github.com/concord-net/FlClash)** — the original multi-platform proxy client and the source of this fork. Thanks to the upstream authors and all [FlClash contributors](https://github.com/concord-net/FlClash/graphs/contributors). The upstream About page credits **June2** and **Arue** for the application icon design.
 - **[Concord](https://github.com/concord-net/concord)** — the core that provides routing, proxy groups, TUN and the Rust/Go native components. FlClash.XF pins the Concord revision used by its upstream baseline.
 - **[prism_ui](https://github.com/chen08209/prism_ui)** — the UI component library and visual foundations used by FlClash and this fork.
 - The upstream README and About page also credit the upstream package maintainers and contributors whose work is part of this fork.
 
-The `FlClash.XF` name, home tab, icon, Android-only packaging, XF release workflow and related fork changes are maintained separately in this repository. Protocol identifiers such as the `flclash://` scheme, the `FlClash` User-Agent token, WebDAV backup paths and helper/Core file names are intentionally kept compatible with upstream.
+The `FlClash.XF` name, home tab, Android-only packaging, XF release workflow and related fork changes are maintained separately in this repository; the launcher, splash and in-app icon artwork follows upstream. Protocol identifiers such as the `flclash://` scheme, the `FlClash` User-Agent token, WebDAV backup paths and helper/Core file names are intentionally kept compatible with upstream.
 
 ## License
 

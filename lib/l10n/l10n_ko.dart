@@ -1117,7 +1117,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get otherContributors => '상류 기여자';
 
   @override
-  String get appIconDesign => '원본 앱 아이콘 디자인';
+  String get appIconDesign => '앱 아이콘 디자인';
 
   @override
   String get autoCloseConnections => '연결 자동 종료';

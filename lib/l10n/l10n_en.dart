@@ -1146,7 +1146,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get otherContributors => 'Upstream contributors';
 
   @override
-  String get appIconDesign => 'Original app icon design';
+  String get appIconDesign => 'App icon design';
 
   @override
   String get autoCloseConnections => 'Auto close connections';

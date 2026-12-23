@@ -349,7 +349,7 @@
   "go": "Ir",
   "externalLink": "Enlace externo",
   "otherContributors": "Colaboradores originales",
-  "appIconDesign": "Diseño original del icono de la aplicación",
+  "appIconDesign": "Diseño del icono de la app",
   "autoCloseConnections": "Cerrar conexiones automáticamente",
   "onlyStatisticsProxy": "Contar solo el tráfico del proxy",
   "showNotificationStopAction": "Botón de detener en la notificación",

@@ -1117,7 +1117,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get otherContributors => '上流の貢献者';
 
   @override
-  String get appIconDesign => 'オリジナルのアプリアイコンデザイン';
+  String get appIconDesign => 'アプリアイコンのデザイン';
 
   @override
   String get autoCloseConnections => '接続を自動的に閉じる';

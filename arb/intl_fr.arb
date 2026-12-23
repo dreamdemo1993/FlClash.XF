@@ -349,7 +349,7 @@
   "go": "Aller",
   "externalLink": "Lien externe",
   "otherContributors": "Contributeurs d’origine",
-  "appIconDesign": "Design original de l’icône de l’application",
+  "appIconDesign": "Conception de l’icône de l’app",
   "autoCloseConnections": "Fermer les connexions automatiquement",
   "onlyStatisticsProxy": "Ne compter que le trafic proxy",
   "showNotificationStopAction": "Bouton Arrêter dans la notification",

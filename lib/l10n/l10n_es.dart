@@ -1157,7 +1157,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get otherContributors => 'Colaboradores originales';
 
   @override
-  String get appIconDesign => 'Diseño original del icono de la aplicación';
+  String get appIconDesign => 'Diseño del icono de la app';
 
   @override
   String get autoCloseConnections => 'Cerrar conexiones automáticamente';

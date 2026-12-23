@@ -6,7 +6,7 @@
 
 - 默认首页 `PageLabel.home`、首页导航与 `lib/views/home/`。
 - 首页卡片、默认插画、裁剪和文案设置。
-- 安装包名 `com.follow.clash.xf`、自定义图标与显示名称。
+- 安装包名 `com.follow.clash.xf` 与显示名称；应用图标与上游同步。
 - 仅构建 Android arm64-v8a APK。
 - XF 版本规则、独立仓库更新和发布流程。
 
@@ -16,9 +16,9 @@
 - `lib/views/navigation.dart`、`lib/providers/app.dart` 中的首页默认值。
 - `lib/common/release_version.dart`、`lib/common/release_asset.dart`、`lib/common/app_update.dart`。
 - `lib/common/constant.dart` 的 `repository` 和 `packageName`。
-- `android/app/build.gradle.kts`、`android/common/.../Components.kt`、`AndroidManifest.xml` 的包名与图标。
+- `android/app/build.gradle.kts`、`android/common/.../Components.kt`、`AndroidManifest.xml` 的包名与显示名称。
 - `.github/workflows/build.yaml`、`tool/package.dart`、`tool/src/package/`。
-- `assets/images/home_default.jpg`、首页和启动图标资源。
+- `assets/images/home_default.jpg`、首页资源；启动图标、启动页图标、Android TV 图标和应用内图标保持上游版本，不要用自定义图标覆盖。
 
 ## 显示名与兼容标识
 
@@ -34,7 +34,7 @@ README 与关于页必须同时写明：
 - 本仓库 `dreamdemo1993/FlClash.XF` 是独立 fork，不是上游官方版本。
 - 原项目 `concord-net/FlClash`、贡献者、`concord-net/concord`、`chen08209/prism_ui`。
 - 上游 Telegram/t.me 频道仅属于上游社区，不作为本 fork 的官方支持承诺。
-- 上游图标设计贡献者 June2、Arue 标注为“原版应用图标设计”。
+- 上游图标设计贡献者 June2、Arue 按上游关于页标注为“应用图标设计”。
 
 ## 首页数据与备份
 
@@ -87,7 +87,7 @@ Android 构建基础 `versionCode = 2090000000 + GITHUB_RUN_NUMBER`，始终高�
 1. 首页仍是默认页，导航顺序与 `test/views/navigation_test.dart` 一致。
 2. 首页保存失败不删除旧图，损坏设置不触发清理，旧设置/封面迁移成功。
 3. 启动按钮仍复用仪表盘 `BloomStartToggle` 与现有运行/暂停 Provider。
-4. 包名、图标、名称未被覆盖；仅生成 `arm64-v8a`。
+4. 包名和显示名称未被覆盖，启动/启动页/应用内图标与本地上游基线一致；仅生成 `arm64-v8a`。
 5. XF 标签排序、版本显示、UA、自动更新附件名与校验文件仍匹配。
 6. 运行 `flutter pub get`、`flutter analyze --no-fatal-infos` 和首页/备份/更新/打包测试。
 7. 上传前核对 `apksigner verify` 与 `aapt dump badging` 结果，并确认 Release 同时有

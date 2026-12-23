@@ -85,12 +85,12 @@ Version → Android arm64-v8a（编译、ABI/校验和/包名/签名检查）→
 
 FlClash.XF 建立在 FlClash 及其背后的人与项目之上：
 
-- **[FlClash](https://github.com/concord-net/FlClash)**：原版多平台代理客户端，也是本 fork 的源码来源。感谢上游作者和所有 [FlClash 贡献者](https://github.com/concord-net/FlClash/graphs/contributors)。上游关于页将原版应用图标设计归功于 **June2** 和 **Arue**。
+- **[FlClash](https://github.com/concord-net/FlClash)**：原版多平台代理客户端，也是本 fork 的源码来源。感谢上游作者和所有 [FlClash 贡献者](https://github.com/concord-net/FlClash/graphs/contributors)。上游关于页将应用图标设计归功于 **June2** 和 **Arue**。
 - **[Concord](https://github.com/concord-net/concord)**：提供规则路由、代理组、TUN 以及 Rust/Go 原生组件的内核。FlClash.XF 固定使用上游基线对应的 Concord 提交。
 - **[prism_ui](https://github.com/chen08209/prism_ui)**：FlClash 与本 fork 使用的界面组件库和视觉基础。
 - 上游 README 和关于页还列有上游打包维护者与其他贡献者，他们的工作同样包含在这个 fork 中。
 
-`FlClash.XF` 名称、首页功能、图标、仅 Android 的打包、XF 发布流程及相关 fork 修改由本仓库单独维护。`flclash://` scheme、`FlClash` User-Agent 标识、WebDAV 备份目录以及 Helper/Core 文件名等协议与兼容标识有意保持与上游一致。
+`FlClash.XF` 名称、首页功能、仅 Android 的打包、XF 发布流程及相关 fork 修改由本仓库单独维护；启动图标、启动页图标和应用内图标与上游保持同步。`flclash://` scheme、`FlClash` User-Agent 标识、WebDAV 备份目录以及 Helper/Core 文件名等协议与兼容标识有意保持与上游一致。
 
 ## 许可证
 

@@ -1115,7 +1115,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get otherContributors => '上游贡献者';
 
   @override
-  String get appIconDesign => '原版应用图标设计';
+  String get appIconDesign => '应用图标设计';
 
   @override
   String get autoCloseConnections => '自动关闭连接';

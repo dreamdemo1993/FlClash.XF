@@ -349,7 +349,7 @@
   "go": "Перейти",
   "externalLink": "Внешняя ссылка",
   "otherContributors": "Участники исходного проекта",
-  "appIconDesign": "Оригинальный дизайн значка приложения",
+  "appIconDesign": "Дизайн значка приложения",
   "autoCloseConnections": "Автозакрытие соединений",
   "onlyStatisticsProxy": "Учитывать только трафик прокси",
   "showNotificationStopAction": "Кнопка остановки в уведомлении",
