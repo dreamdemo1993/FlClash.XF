@@ -662,6 +662,10 @@ class _CropPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    // Zoomed images are larger than the stage. Clip to the stage so they
+    // cannot paint over the top bar and bottom controls.
+    canvas.save();
+    canvas.clipRect(Offset.zero & size);
     final srcWidth = image.width.toDouble();
     final srcHeight = image.height.toDouble();
     final base = homeCropBaseScale(
@@ -702,6 +706,7 @@ class _CropPainter extends CustomPainter {
         ..color = _cropBorderColor
         ..isAntiAlias = true,
     );
+    canvas.restore();
   }
 
   @override
